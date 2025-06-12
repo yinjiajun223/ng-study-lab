@@ -9,15 +9,17 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import { provideNzI18n, zh_CN } from 'ng-zorro-antd/i18n';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
 import { routes } from './app.routes';
+import { AccountBookFill, AlertFill, AlertOutline } from '@ant-design/icons-angular/icons';
 
 registerLocaleData(zh);
 
 // 引入全部的图标，不推荐 ❌
 import { IconDefinition } from '@ant-design/icons-angular';
-import * as AllIcons from '@ant-design/icons-angular/icons';
+// import * as AllIcons from '@ant-design/icons-angular/icons';
 
-const antDesignIcons = AllIcons as Record<string, IconDefinition>;
-const icons: IconDefinition[] = Object.keys(antDesignIcons).map((key) => antDesignIcons[key]);
+// const antDesignIcons = AllIcons as Record<string, IconDefinition>;
+// const icons: IconDefinition[] = Object.keys(antDesignIcons).map((key) => antDesignIcons[key]);
+const icons: IconDefinition[] = [AccountBookFill, AlertOutline, AlertFill];
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -28,6 +30,5 @@ export const appConfig: ApplicationConfig = {
     importProvidersFrom(FormsModule),
     provideAnimationsAsync(),
     provideHttpClient(),
-    provideNzIcons(icons),
   ],
 };

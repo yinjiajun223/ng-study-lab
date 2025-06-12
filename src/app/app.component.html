@@ -1,55 +1,25 @@
-<nz-layout class="app-layout">
-  <!-- <nz-button (click)="toggleTheme()">Toggle Theme</nz-button> -->
-  <div (click)="toggleTheme()">123123123</div>
-  <nz-sider
-    class="menu-sidebar"
-    nzCollapsible
-    nzWidth="256px"
-    nzBreakpoint="md"
-    [(nzCollapsed)]="isCollapsed"
-    [nzTrigger]="null"
+<nz-layout>
+  <nz-header>
+    <a nz-dropdown [nzDropdownMenu]="menu">
+      <nz-icon nzType="skin" nzTheme="outline" />
+    </a>
+    <nz-dropdown-menu #menu="nzDropdownMenu">
+      <ul nz-menu nzSelectable>
+        <li
+          nz-menu-item
+          [nzSelected]="themeService.currentTheme === item.value"
+          *ngFor="let item of themeService.themeList"
+          (click)="loadTheme(item.value, item.firstLoad)"
+        >
+          {{ item.name }}
+        </li>
+      </ul>
+    </nz-dropdown-menu></nz-header
   >
-    <div class="sidebar-logo">
-      <a href="https://ng.ant.design/" target="_blank">
-        <img src="https://ng.ant.design/assets/img/logo.svg" alt="logo" />
-        <h1>Ant Design of Angular</h1>
-      </a>
+  <nz-content>
+    <div class="inner-content">
+      <router-outlet></router-outlet>
     </div>
-    <ul nz-menu nzTheme="dark" nzMode="inline" [nzInlineCollapsed]="isCollapsed">
-      <li nz-submenu nzOpen nzTitle="Dashboard" nzIcon="dashboard">
-        <ul>
-          <li nz-menu-item nzMatchRouter>
-            <a routerLink="/welcome">Welcome</a>
-          </li>
-          <li nz-menu-item nzMatchRouter>
-            <a>Monitor</a>
-          </li>
-          <li nz-menu-item nzMatchRouter>
-            <a>Workplace</a>
-          </li>
-        </ul>
-      </li>
-      <li nz-submenu nzOpen nzTitle="Form" nzIcon="form">
-        <ul>
-          <li nz-menu-item nzMatchRouter>
-            <a>Basic Form</a>
-          </li>
-        </ul>
-      </li>
-    </ul>
-  </nz-sider>
-  <nz-layout>
-    <nz-header>
-      <div class="app-header">
-        <span class="header-trigger" (click)="isCollapsed = !isCollapsed">
-          <nz-icon class="trigger" [nzType]="isCollapsed ? 'menu-unfold' : 'menu-fold'" />
-        </span>
-      </div>
-    </nz-header>
-    <nz-content>
-      <div class="inner-content">
-        <router-outlet></router-outlet>
-      </div>
-    </nz-content>
-  </nz-layout>
+  </nz-content>
+  <nz-footer>Footer</nz-footer>
 </nz-layout>
