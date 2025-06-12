@@ -1,0 +1,20 @@
+.themeMixin(@rules) {
+  html {
+    &.default {
+      @import './default.less';
+      @rules();
+    }
+    &.dark {
+      @import './dark.less';
+      @rules();
+    }
+    &.compact {
+      @import './compact.less';
+      @rules();
+    }
+    &.ali {
+      @import './ali.less';
+      @rules();
+    }
+  }
+}

@@ -1,0 +1,11 @@
+# Ignore artifacts:
+dist
+build
+node_modules
+public
+.husky
+.vscode
+.git
+.gitignore
+.eslintrc.js
+.eslintignore
