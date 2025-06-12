@@ -1,0 +1,63 @@
+{
+  // 保存时自动格式化代码
+  "editor.formatOnSave": true,
+
+  // 默认代码格式化工具设为Prettier
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+
+  // 保存时执行的代码操作
+  "editor.codeActionsOnSave": {
+    "source.fixAll": "explicit",           // 自动修复所有可修复的问题
+    "source.organizeImports": "never"   // 自动整理导入语句
+  },
+
+  // 确保Prettier配置文件被正确识别
+  "prettier.configPath": ".prettierrc.json",
+  "prettier.requireConfig": true,
+
+  // Angular和TypeScript特定配置
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.fixAll.eslint": "explicit"   // 自动修复ESLint问题
+    }
+  },
+
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+
+  "[html]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+
+  "[jsonc]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+
+  // ESLint配置
+  "eslint.validate": [
+    "javascript",
+    "typescript",
+    "html"
+  ],
+
+  // TypeScript配置
+  "typescript.preferences.importModuleSpecifier": "relative",
+  "typescript.suggest.autoImports": true,
+  "javascript.format.insertSpaceBeforeFunctionParenthesis": true,
+
+  // 文件配置
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+
+  // Angular语言服务
+  "angular.enable-strict-mode-prompt": false
+}

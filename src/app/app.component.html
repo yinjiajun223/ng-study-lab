@@ -1,0 +1,25 @@
+<nz-layout>
+  <nz-header>
+    <a nz-dropdown [nzDropdownMenu]="menu">
+      <nz-icon nzType="skin" nzTheme="outline" />
+    </a>
+    <nz-dropdown-menu #menu="nzDropdownMenu">
+      <ul nz-menu nzSelectable>
+        <li
+          nz-menu-item
+          [nzSelected]="themeService.currentTheme === item.value"
+          *ngFor="let item of themeService.themeList"
+          (click)="loadTheme(item.value, item.firstLoad)"
+        >
+          {{ item.name }}
+        </li>
+      </ul>
+    </nz-dropdown-menu></nz-header
+  >
+  <nz-content>
+    <div class="inner-content">
+      <router-outlet></router-outlet>
+    </div>
+  </nz-content>
+  <nz-footer>Footer</nz-footer>
+</nz-layout>
