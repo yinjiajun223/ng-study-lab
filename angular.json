@@ -38,7 +38,7 @@
               }
             ],
             "styles": [
-              "src/style.less",
+              "src/style.css",
               {
                 "input": "src/styles/default.less",
                 "bundleName": "default",
@@ -113,7 +113,7 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/style.less"],
+            "styles": ["src/style.css"],
             "scripts": []
           }
         },
