@@ -50,7 +50,6 @@ module.exports = tseslint.config(
         'error', // 违反此规则将报错
         {
           type: 'element', // 组件必须是元素形式 <app-component>
-          prefix: 'app', // 组件必须以"app"为前缀
           style: 'kebab-case', // 使用短横线命名法: app-my-component
         },
       ],
