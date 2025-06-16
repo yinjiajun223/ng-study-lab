@@ -8,12 +8,23 @@
       @import './dark.less';
       @rules();
     }
-    &.compact {
-      @import './compact.less';
+  }
+}
+
+.default(@rules) {
+  html {
+    &.default {
+      @import './default.less';
       @rules();
     }
-    &.ali {
-      @import './ali.less';
+  }
+  @rules();
+}
+
+.dark(@rules) {
+  html {
+    &.dark {
+      @import './dark.less';
       @rules();
     }
   }
