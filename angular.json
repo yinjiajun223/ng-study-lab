@@ -20,7 +20,7 @@
             "outputPath": "dist",
             "index": "src/index.html",
             "main": "src/main.ts",
-            "polyfills": ["zone.js", "@angular/localize/init"],
+            "polyfills": ["zone.js"],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "less",
             "stylePreprocessorOptions": {
@@ -38,7 +38,7 @@
               }
             ],
             "styles": [
-              "src/style.less",
+              "src/style.css",
               {
                 "input": "src/styles/default.less",
                 "bundleName": "default",
@@ -47,16 +47,6 @@
               {
                 "input": "src/styles/dark.less",
                 "bundleName": "dark",
-                "inject": false
-              },
-              {
-                "input": "src/styles/compact.less",
-                "bundleName": "compact",
-                "inject": false
-              },
-              {
-                "input": "src/styles/ali.less",
-                "bundleName": "ali",
                 "inject": false
               }
             ],
@@ -104,7 +94,7 @@
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
-            "polyfills": ["zone.js", "zone.js/testing", "@angular/localize/init"],
+            "polyfills": ["zone.js", "zone.js/testing"],
             "tsConfig": "tsconfig.spec.json",
             "inlineStyleLanguage": "less",
             "assets": [
@@ -113,7 +103,7 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/style.less"],
+            "styles": ["src/style.css"],
             "scripts": []
           }
         },

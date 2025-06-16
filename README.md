@@ -1,59 +1,70 @@
-# NgStudyLab
+# NgStudyLab 项目技术文档
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.15.
+> 基于 Angular 19 的现代化前端学习实验室项目
 
-## Development server
+## 目录
 
-To start a local development server, run:
+- [项目概述](#项目概述)
+- [技术栈](#技术栈)
+- [项目架构](#项目架构)
+- [开发环境](#开发环境)
+- [代码规范](#代码规范)
+- [构建部署](#构建部署)
+- [开发工作流](#开发工作流)
+- [主题配置](#主题配置)
 
-```bash
-ng serve
-```
+---
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## 项目概述
 
-## Code scaffolding
+NgStudyLab 是一个基于 Angular 19 的现代化前端学习实验室项目，旨在探索和实践最新的 Angular 生态系统技术。项目采用了业界最佳实践，集成了完整的开发工具链，为学习和实验现代前端技术提供了理想的环境。
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+### 项目特点
 
-```bash
-ng generate component component-name
-```
+- 🚀 **最新技术栈**：基于 Angular 19 和 TypeScript 5.7
+- 🎨 **企业级UI**：集成 Ant Design（ng-zorro-antd）组件库
+- 🌈 **多主题支持**：内置 4 套主题（默认、暗色、紧凑、阿里风格）
+- 📋 **代码规范**：完整的 ESLint + Prettier + Commitlint 代码质量保证
+- 🔧 **开发友好**：配置完善的开发环境和构建工具
+- 📦 **模块化架构**：清晰的项目结构和模块划分
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## 技术栈
 
-```bash
-ng generate --help
-```
+### 核心框架
 
-## Building
+| 技术            | 版本     | 说明                         |
+| --------------- | -------- | ---------------------------- |
+| **Angular**     | ^19.2.0  | 核心框架，提供组件化开发能力 |
+| **Angular CLI** | ^19.2.15 | 项目脚手架和构建工具         |
+| **TypeScript**  | ~5.7.2   | 主要开发语言，提供类型安全   |
+| **RxJS**        | ~7.8.0   | 响应式编程库，处理异步数据流 |
+| **Zone.js**     | ~0.15.0  | Angular 变更检测机制核心     |
 
-To build the project run:
+### UI 框架与样式
 
-```bash
-ng build
-```
+| 技术                 | 版本     | 说明                                     |
+| -------------------- | -------- | ---------------------------------------- |
+| **ng-zorro-antd**    | ^19.3.1  | Ant Design Angular 版本，企业级UI组件库  |
+| **LESS**             | -        | CSS 预处理器，支持变量、嵌套、混入等特性 |
+| **Angular Localize** | ^19.2.14 | 国际化支持库                             |
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+### 开发工具链
 
-## Running unit tests
+| 工具                  | 版本    | 功能                          |
+| --------------------- | ------- | ----------------------------- |
+| **ESLint**            | ^9.28.0 | 代码质量检查和规范约束        |
+| **Angular ESLint**    | ^19.8.0 | Angular 专用的 ESLint 规则集  |
+| **TypeScript ESLint** | 8.33.1  | TypeScript 专用的 ESLint 规则 |
+| **Prettier**          | 3.5.3   | 代码自动格式化工具            |
+| **Husky**             | ^9.1.7  | Git Hooks 管理工具            |
+| **Commitlint**        | ^19.8.1 | Git 提交信息规范检查          |
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+### 构建工具
 
-```bash
-ng test
-```
+- **Webpack**：通过 Angular CLI 集成，负责模块打包和资源处理
+- **Angular DevKit**：提供构建、开发服务器等核心功能
+- **TypeScript Compiler**：负责 TypeScript 到 JavaScript 的编译转换
 
-## Running end-to-end tests
+---
 
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+_该文档将在后续步骤中完善内容_

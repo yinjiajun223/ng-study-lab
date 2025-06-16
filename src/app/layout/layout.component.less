@@ -1,0 +1,96 @@
+@import 'mixin';
+
+.themeMixin({
+   :host {
+    .theme-btn {
+        background: #fff;
+        border: 1px solid #d9d9d9;
+        border-radius: 4px;
+        padding: 0 8px;
+        height: 32px;
+    }
+   }
+});
+
+.default({
+    :host {
+    .content-wrapper {
+      height: 100%;
+      overflow-y: auto;
+        background: #fff;
+        padding: 24px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+    }
+  });
+
+.dark({
+    :host {
+    .content-wrapper {
+      height: 100%;
+      overflow-y: auto;
+        background: #141414;
+        padding: 24px;
+        border-radius: 8px;
+            // box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+    }
+});
+
+/* 隐藏滚动条角落 */
+::-webkit-scrollbar-corner {
+  width: 0;
+}
+:host {
+  .app-layout {
+    min-height: 100vh;
+  }
+
+  .sidebar {
+    width: 240px;
+    height: calc(100vh - 64px);
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .border-box {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid #d9d9d9;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    &:hover {
+      border-color: #1890ff;
+    }
+  }
+
+  .theme-menu {
+    min-width: 120px;
+  }
+
+  .theme-menu .active {
+    background-color: #e6f7ff;
+    color: #1890ff;
+  }
+
+  .nav-menu .ant-menu-item:hover {
+    background-color: rgba(24, 144, 255, 0.08);
+  }
+
+  .content {
+    margin: 0;
+    padding: 24px 24px 0;
+    height: calc(100vh - 64px - 38px - 70px);
+    overflow-y: auto;
+  }
+
+  .footer-content {
+    color: rgba(0, 0, 0, 0.45);
+    text-align: center;
+  }
+}
