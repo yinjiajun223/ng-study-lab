@@ -6,7 +6,7 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzDropDownModule } from 'ng-zorro-antd/dropdown';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule, RouterState } from '@angular/router';
-import { ThemeService } from '../theme.serve';
+import { ThemeService } from '../core/base/theme.serve';
 import { NzBreadCrumbModule } from 'ng-zorro-antd/breadcrumb';
 import { trigger, state, style, animate, transition } from '@angular/animations';
 import { ProcessBarComponent } from './process-bar.component';
@@ -63,19 +63,25 @@ import { MenuItem, ROUTES } from '../share/constant/routes.constant';
 
         <nz-layout>
           <nz-sider class="sidebar" nzCollapsible [(nzCollapsed)]="isCollapsed" [nzTrigger]="null" [nzWidth]="240" [nzCollapsedWidth]="64">
-            <ul nz-menu nzMode="inline" [nzInlineCollapsed]="false">
+            <ul nz-menu nzMode="inline">
               <ng-container *ngTemplateOutlet="menuTpl; context: { $implicit: menuItems }"></ng-container>
               <ng-template #menuTpl let-menuItems>
                 @for (menu of menuItems; track menu) {
                   @if (!menu.children) {
-                    <li nzMatchRouter nz-menu-item [nzPaddingLeft]="menu.level * 24" [routerLink]="menu.path">
+                    <li nz-menu-item [nzPaddingLeft]="menu.level * 24" [routerLink]="menu.path" [nzSelected]="menu.path === selectedKey">
                       @if (menu.icon) {
                         <nz-icon [nzType]="menu.icon" />
                       }
                       <span>{{ menu.title }}</span>
                     </li>
                   } @else {
-                    <li nz-submenu [nzOpen]="true" [nzPaddingLeft]="menu.level * 24" [nzTitle]="menu.title" [nzIcon]="menu.icon">
+                    <li
+                      nz-submenu
+                      [nzPaddingLeft]="menu.level * 24"
+                      [nzTitle]="menu.title"
+                      [nzIcon]="menu.icon"
+                      [nzOpen]="selectedKey.includes(menu.path)"
+                    >
                       <ul>
                         <ng-container *ngTemplateOutlet="menuTpl; context: { $implicit: menu.children }"></ng-container>
                       </ul>
