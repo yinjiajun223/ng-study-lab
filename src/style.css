@@ -2,6 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
+img {
+  display: inline;
+}
+
 /* 整体滚动条 */
 ::-webkit-scrollbar {
   width: 12px; /* 竖滚动条宽度 */

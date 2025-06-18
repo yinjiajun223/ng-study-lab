@@ -7,10 +7,10 @@ import { ToolUtil } from '../../share/utils/tool-util';
 
 @Injectable({ providedIn: 'root' })
 export class BaseService {
-  private http = inject(HttpClient);
+  protected http = inject(HttpClient);
   private toolUtil = inject(ToolUtil);
 
-  API_HOST = API_HOST;
+  protected API_HOST = API_HOST;
 
   get<OUT, IN = SafeAny>(url: string, params?: IN, options?: InOptions): Observable<OUT> {
     return this.http

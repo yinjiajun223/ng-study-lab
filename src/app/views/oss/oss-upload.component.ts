@@ -1,12 +1,11 @@
 import { Component, OnInit } from '@angular/core';
+import { NzIconModule } from 'ng-zorro-antd/icon';
+import { NzImageModule } from 'ng-zorro-antd/image';
+import { NzUploadChangeParam, NzUploadFile, NzUploadModule } from 'ng-zorro-antd/upload';
+import { UploadComponent } from '../components/oss-upload.component';
 
 @Component({
-  template: `123`,
+  template: `<y-oss-upload></y-oss-upload>`,
+  imports: [UploadComponent],
 })
-export class OssUploadComponent implements OnInit {
-  constructor() {}
-
-  ngOnInit() {
-    console.log('1', 1);
-  }
-}
+export class OssUploadComponent {}

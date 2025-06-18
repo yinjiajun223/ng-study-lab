@@ -6,3 +6,12 @@ export interface FileItem {
 }
 
 export interface ListRes extends OResponse<FileItem> {}
+
+export interface OSSPolicy {
+  accessId: string;
+  policy: string;
+  signature: string;
+  dir: string;
+  host: string;
+  expire: number;
+}
