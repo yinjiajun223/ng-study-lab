@@ -1,10 +1,17 @@
-import { ApplicationConfig, importProvidersFrom, inject, provideAppInitializer, provideExperimentalZonelessChangeDetection } from '@angular/core';
+import {
+  ApplicationConfig,
+  importProvidersFrom,
+  inject,
+  provideAppInitializer,
+  provideExperimentalZonelessChangeDetection,
+  // provideZoneChangeDetection,
+} from '@angular/core';
 import { provideRouter, withPreloading } from '@angular/router';
 
 import { registerLocaleData } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import zh from '@angular/common/locales/zh';
-import { FormsModule } from '@angular/forms';
+// import { FormsModule } from '@angular/forms';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideNzI18n, zh_CN } from 'ng-zorro-antd/i18n';
 import { routes } from './app.routes';
@@ -21,9 +28,10 @@ export const appConfig: ApplicationConfig = {
       await themeService.loadTheme();
     }),
     provideNzI18n(zh_CN),
-    importProvidersFrom(FormsModule),
+    importProvidersFrom(),
     provideAnimationsAsync(),
     provideHttpClient(),
     provideExperimentalZonelessChangeDetection(), // 开启zoneless模式
+    // provideZoneChangeDetection({ eventCoalescing: true }),
   ],
 };

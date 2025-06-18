@@ -12,7 +12,10 @@ export const ROUTES: MenuItem[] = [
     path: '/oss',
     icon: 'cloud-upload',
     level: 1,
-    children: [{ title: 'OSS上传', path: '/oss/upload', level: 2 }],
+    children: [
+      { title: 'OSS上传', path: '/oss/upload', level: 2 },
+      { title: 'OSS列表', path: '/oss/list', level: 2 },
+    ],
   },
 ];
 
