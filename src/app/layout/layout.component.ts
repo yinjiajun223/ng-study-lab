@@ -68,7 +68,7 @@ import { MenuItem, ROUTES } from '../share/constant/routes.constant';
               <ng-template #menuTpl let-menuItems>
                 @for (menu of menuItems; track menu) {
                   @if (!menu.children) {
-                    <li nz-menu-item [nzPaddingLeft]="menu.level * 24" [routerLink]="menu.path" [nzSelected]="menu.path === selectedKey">
+                    <li nz-menu-item [nzPaddingLeft]="menu.level * 24" [routerLink]="menu.path" nzMatchRouter>
                       @if (menu.icon) {
                         <nz-icon [nzType]="menu.icon" />
                       }

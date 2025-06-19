@@ -1,6 +1,11 @@
 // base.less 定制通用样式变量
 @layout-header-padding: 0 @padding-lg;
 
+.ant-menu-item:not(.ant-menu-item-disabled):focus-visible,
+.ant-menu-submenu-title:not(.ant-menu-item-disabled):focus-visible {
+  box-shadow: none;
+}
+
 @keyframes progress-bar-grad-colours {
   0% {
     background: linear-gradient(90deg, rgb(232 128 152 / 0%) 0%, #e88098 30%, #e88098 50%, #e88098 70%, rgb(232 128 152 / 0%) 100%);
