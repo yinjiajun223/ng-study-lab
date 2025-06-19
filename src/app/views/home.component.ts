@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-home',
@@ -21,6 +21,7 @@ import { Component, OnInit } from '@angular/core';
       </div>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [
     `
       .hero-section {
@@ -113,6 +114,7 @@ export class HomeComponent implements OnInit {
   private fullText = 'Angular Study Lab';
   private currentIndex = 0;
   private isErasing = false;
+  private cdr = inject(ChangeDetectorRef);
 
   constructor() {}
 
@@ -129,6 +131,7 @@ export class HomeComponent implements OnInit {
       if (!this.isErasing && this.currentIndex < this.fullText.length) {
         this.displayText += this.fullText.charAt(this.currentIndex);
         this.currentIndex++;
+        this.cdr.markForCheck();
         setTimeout(type, typeSpeed);
       } else if (!this.isErasing && this.currentIndex === this.fullText.length) {
         this.fadeInOtherElements();
@@ -139,6 +142,7 @@ export class HomeComponent implements OnInit {
       } else if (this.isErasing && this.currentIndex > 0) {
         this.displayText = this.fullText.substring(0, this.currentIndex - 1);
         this.currentIndex--;
+        this.cdr.markForCheck();
         setTimeout(type, eraseSpeed);
       } else if (this.isErasing && this.currentIndex === 0) {
         this.isErasing = false;
@@ -154,10 +158,12 @@ export class HomeComponent implements OnInit {
   private fadeInOtherElements() {
     setTimeout(() => {
       this.subtitleOpacity = 1;
+      this.cdr.markForCheck();
     }, 500);
 
     setTimeout(() => {
       this.descriptionOpacity = 1;
+      this.cdr.markForCheck();
     }, 1000);
   }
 }

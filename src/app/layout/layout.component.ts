@@ -1,12 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { NzLayoutModule } from 'ng-zorro-antd/layout';
 import { NzMenuModule } from 'ng-zorro-antd/menu';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzDropDownModule } from 'ng-zorro-antd/dropdown';
 import { CommonModule } from '@angular/common';
-import { Router, RouterModule, RouterState } from '@angular/router';
-import { ThemeService } from '../theme.serve';
+import { Router, RouterModule } from '@angular/router';
+import { ThemeService } from '../core/base/theme.serve';
 import { NzBreadCrumbModule } from 'ng-zorro-antd/breadcrumb';
 import { trigger, state, style, animate, transition } from '@angular/animations';
 import { ProcessBarComponent } from './process-bar.component';
@@ -63,19 +63,25 @@ import { MenuItem, ROUTES } from '../share/constant/routes.constant';
 
         <nz-layout>
           <nz-sider class="sidebar" nzCollapsible [(nzCollapsed)]="isCollapsed" [nzTrigger]="null" [nzWidth]="240" [nzCollapsedWidth]="64">
-            <ul nz-menu nzMode="inline" [nzInlineCollapsed]="false">
+            <ul nz-menu nzMode="inline">
               <ng-container *ngTemplateOutlet="menuTpl; context: { $implicit: menuItems }"></ng-container>
               <ng-template #menuTpl let-menuItems>
                 @for (menu of menuItems; track menu) {
                   @if (!menu.children) {
-                    <li nzMatchRouter nz-menu-item [nzPaddingLeft]="menu.level * 24" [routerLink]="menu.path">
+                    <li nz-menu-item [nzPaddingLeft]="menu.level * 24" [routerLink]="menu.path" [nzSelected]="menu.path === selectedKey">
                       @if (menu.icon) {
                         <nz-icon [nzType]="menu.icon" />
                       }
                       <span>{{ menu.title }}</span>
                     </li>
                   } @else {
-                    <li nz-submenu [nzOpen]="true" [nzPaddingLeft]="menu.level * 24" [nzTitle]="menu.title" [nzIcon]="menu.icon">
+                    <li
+                      nz-submenu
+                      [nzPaddingLeft]="menu.level * 24"
+                      [nzTitle]="menu.title"
+                      [nzIcon]="menu.icon"
+                      [nzOpen]="selectedKey.includes(menu.path)"
+                    >
                       <ul>
                         <ng-container *ngTemplateOutlet="menuTpl; context: { $implicit: menu.children }"></ng-container>
                       </ul>
@@ -128,9 +134,8 @@ import { MenuItem, ROUTES } from '../share/constant/routes.constant';
     ]),
   ],
 })
-export class LayoutComponent implements OnInit {
+export class LayoutComponent {
   isCollapsed = false;
-  selectedKey = 'home';
   hoverState: 'default' | 'rotated' = 'default';
   themeState: 'default' | 'rotated' = 'default';
   // 导航菜单数据
@@ -141,14 +146,11 @@ export class LayoutComponent implements OnInit {
     private router: Router,
   ) {}
 
-  ngOnInit(): void {
-    // 获取路由器状态
-    const routerState: RouterState = this.router.routerState;
-    this.selectedKey = routerState.snapshot.url || 'home';
+  get selectedKey() {
+    return this.router.routerState.snapshot.url || 'home';
   }
 
   selectMenu(item: MenuItem): void {
-    this.selectedKey = item.path || '';
     this.router.navigate([item.path]);
   }
 

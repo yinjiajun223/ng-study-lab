@@ -55,9 +55,12 @@ module.exports = tseslint.config(
       ],
 
       // TypeScript代码质量规则
-      '@typescript-eslint/no-explicit-any': 'warn', // 使用any类型时给出警告（而非错误）
+      '@typescript-eslint/no-explicit-any': 'off', // 使用any类型
       '@typescript-eslint/no-empty-function': 'off', // 允许空函数（关闭此规则）
       '@typescript-eslint/no-unused-expressions': 'off', // 允许未使用的变量（关闭此规则）
+      '@typescript-eslint/no-unused-vars': 'off', // 允许未使用的变量（关闭此规则）
+      '@typescript-eslint/no-empty-object-type': 'off', // 允许空对象类型（关闭此规则）
+      '@typescript-eslint/no-empty-interface': 'off', // 允许空接口（关闭此规则）
     },
   },
 

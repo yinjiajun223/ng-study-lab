@@ -8,13 +8,14 @@ export const routes: Routes = [
     component: LayoutComponent,
     children: [
       { path: '', redirectTo: '/home', pathMatch: 'full' },
-      { path: 'home', component: HomeComponent },
-      { path: 'tools', data: { breadcrumb: '工具' }, loadChildren: () => import('./views/tools/tools.routes').then((m) => m.TOOLS_ROUTES) },
+      { path: 'home', data: { preload: true }, component: HomeComponent },
+      {
+        path: 'tools',
+        data: { breadcrumb: '工具', preload: false },
+        loadChildren: () => import('./views/tools/tools.routes').then((m) => m.TOOLS_ROUTES),
+      },
+      { path: 'oss', data: { breadcrumb: 'OSS' }, loadChildren: () => import('./views/oss/oss.routes').then((m) => m.TOOLS_ROUTES) },
       { path: '**', loadComponent: () => import('./views/errors/not-found.component').then((m) => m.NotFoundComponent) },
     ],
   },
-
-  // { path: 'welcome', loadChildren: () => import('./pages/welcome/welcome.routes').then((m) => m.WELCOME_ROUTES) },
 ];
-
-console.log('routes', routes);
