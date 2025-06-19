@@ -6,7 +6,7 @@ import { OssService } from '../oss/oss.service';
 import { ToolUtil } from '../../share/utils/tool-util';
 import { of, Subscription, tap } from 'rxjs';
 import { OSSPolicy } from '../oss/oss.type';
-import { environment } from '../../../environments/environment';
+import { environment } from '@environments/environment';
 
 @Component({
   selector: 'y-oss-upload',

@@ -22,7 +22,7 @@
       "@app/*": ["src/app/*"],
       "@core/*": ["src/app/core/*"],
       "@share/*": ["src/app/share/*"],
-      "@env/*": ["src/environments/*"],
+      "@environments/*": ["src/environments/*"],
       "@assets/*": ["src/assets/*"],
       "@components/*": ["src/app/components/*"]
     }
