@@ -61,6 +61,7 @@ module.exports = tseslint.config(
       '@typescript-eslint/no-unused-vars': 'off', // 允许未使用的变量（关闭此规则）
       '@typescript-eslint/no-empty-object-type': 'off', // 允许空对象类型（关闭此规则）
       '@typescript-eslint/no-empty-interface': 'off', // 允许空接口（关闭此规则）
+      '@angular-eslint/no-empty-lifecycle-method': 'off',
     },
   },
 

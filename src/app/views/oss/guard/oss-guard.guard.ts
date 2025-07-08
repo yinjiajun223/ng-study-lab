@@ -5,6 +5,7 @@ import { NzModalRef, NzModalService } from 'ng-zorro-antd/modal';
 import { Observable } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzIconModule } from 'ng-zorro-antd/icon';
 
 export const OssGuard: CanActivateChildFn = (): Observable<boolean> => {
   const modal = inject(NzModalService);
@@ -55,17 +56,27 @@ export const OssGuard: CanActivateChildFn = (): Observable<boolean> => {
 @Component({
   selector: 'oss-modal-component',
   standalone: true,
-  imports: [NzInputModule, FormsModule],
+  imports: [NzInputModule, FormsModule, NzIconModule],
   template: `
     <div class="py-4">
-      <nz-input-group nzSuffixIcon="eye-invisible">
-        <input nz-input type="password" placeholder="请输入暗号" [(ngModel)]="password" (keyup.enter)="verifyPassword()" />
+      <nz-input-group [nzSuffix]="suffixTemplate">
+        <input
+          [type]="passwordVisible ? 'text' : 'password'"
+          nz-input
+          placeholder="请输入暗号"
+          [(ngModel)]="password"
+          (keyup.enter)="verifyPassword()"
+        />
       </nz-input-group>
+      <ng-template #suffixTemplate>
+        <nz-icon class="ant-input-password-icon" [nzType]="passwordVisible ? 'eye-invisible' : 'eye'" (click)="passwordVisible = !passwordVisible" />
+      </ng-template>
     </div>
   `,
 })
 export class OssModalComponent {
   password = '';
+  passwordVisible = false;
   private modalRef = inject(NzModalRef);
 
   verifyPassword(): void {

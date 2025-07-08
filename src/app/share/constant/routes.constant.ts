@@ -5,7 +5,10 @@ export const ROUTES: MenuItem[] = [
     path: '/tools',
     icon: 'tool',
     level: 1,
-    children: [{ title: 'svg生成', path: '/tools/svg-generate', level: 2 }],
+    children: [
+      { title: 'svg生成', path: '/tools/svg-generate', level: 2 },
+      { title: '颜色转换器', path: '/tools/color-translate', level: 2 },
+    ],
   },
   {
     title: 'OSS',
