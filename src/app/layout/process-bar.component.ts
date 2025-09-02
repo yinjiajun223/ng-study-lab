@@ -32,7 +32,7 @@ import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Rout
   ],
 })
 export class ProcessBarComponent {
-  isFetching = true;
+  isFetching = false;
 
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
