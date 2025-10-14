@@ -6,7 +6,7 @@ import { NzSafeAny } from 'ng-zorro-antd/core/types';
 
 /*
  * 模块预加载service，参考资料：https://dev.to/this-is-angular/optimize-your-angular-apps-user-experience-with-preloading-strategies-3ie7
- * */
+ */
 @Injectable({
   providedIn: 'root',
 })

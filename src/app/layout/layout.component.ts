@@ -1,160 +1,118 @@
-import { Component } from '@angular/core';
-import { NzLayoutModule } from 'ng-zorro-antd/layout';
-import { NzMenuModule } from 'ng-zorro-antd/menu';
+﻿import { Component } from '@angular/core';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzButtonModule } from 'ng-zorro-antd/button';
-import { NzDropDownModule } from 'ng-zorro-antd/dropdown';
 import { CommonModule } from '@angular/common';
-import { Router, RouterModule } from '@angular/router';
+import { Router, RouterModule, NavigationEnd } from '@angular/router';
 import { ThemeService } from '../core/base/theme.serve';
-import { NzBreadCrumbModule } from 'ng-zorro-antd/breadcrumb';
 import { trigger, state, style, animate, transition } from '@angular/animations';
 import { ProcessBarComponent } from './process-bar.component';
 import { NzWaterMarkModule } from 'ng-zorro-antd/water-mark';
-import { MenuItem, ROUTES } from '../share/constant/routes.constant';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'app-layout',
+  standalone: true,
   template: `
     <nz-water-mark [nzContent]="['yinjiajun', 'Ng Study Lab']" [nzGap]="[100, 100]">
-      <nz-layout class="app-layout">
-        <nz-header class="header">
-          <div class="flex justify-between items-center h-full py-0">
-            <div class="flex items-center gap-4">
+      <div class="minimal-layout">
+        <header class="minimal-header">
+          <div class="header-inner">
+            <div class="logo" (click)="goHome()">
+              <span class="logo-text">NgStudyLab</span>
+              <span class="logo-badge">Lab</span>
+            </div>
+            <div class="header-actions">
               <button
                 nz-button
                 nzType="text"
-                nzSize="large"
-                (click)="isCollapsed = !isCollapsed"
-                class="flex items-center justify-center w-[40px] h-[40px] rounded-[6px] transition-all duration-300"
+                class="action-btn"
+                (click)="themeService.toggleTheme()"
+                [@iconRotate]="themeState"
+                (mouseenter)="themeState = 'hover'"
+                (mouseleave)="themeState = 'default'"
               >
-                <i nz-icon [nzType]="isCollapsed ? 'menu-unfold' : 'menu-fold'"></i>
+                <nz-icon [nzType]="themeService.currentTheme === 'default' ? 'sun' : 'moon'" nzTheme="outline" />
               </button>
-              <h1 class="m-0 text-[20px] font-[600] text-[#1890ff]">{{ isCollapsed ? 'NS' : 'NgStudyLab' }}</h1>
-            </div>
-
-            <div class="flex items-center gap-4">
-              <div class="border-box">
-                <nz-icon
-                  [@rotateAnimation]="themeState"
-                  (mouseenter)="themeState = 'rotated'"
-                  (mouseleave)="themeState = 'default'"
-                  [nzType]="themeService.currentTheme === 'default' ? 'sun' : 'moon'"
-                  nzTheme="outline"
-                  class="text-[20px] cursor-pointer"
-                  (click)="themeService.toggleTheme()"
-                />
-              </div>
-              <div class="border-box">
-                <nz-icon
-                  nzType="github"
-                  nzTheme="outline"
-                  [@rotateAnimation]="hoverState"
-                  (mouseenter)="hoverState = 'rotated'"
-                  (mouseleave)="hoverState = 'default'"
-                  class="text-[20px] cursor-pointer"
-                />
-              </div>
+              <button
+                nz-button
+                nzType="text"
+                class="action-btn"
+                (click)="goToGithub()"
+                [@iconRotate]="githubState"
+                (mouseenter)="githubState = 'hover'"
+                (mouseleave)="githubState = 'default'"
+              >
+                <nz-icon nzType="github" nzTheme="outline" />
+              </button>
             </div>
           </div>
-        </nz-header>
-
+        </header>
         <app-process-bar></app-process-bar>
-
-        <nz-layout>
-          <nz-sider class="sidebar" nzCollapsible [(nzCollapsed)]="isCollapsed" [nzTrigger]="null" [nzWidth]="240" [nzCollapsedWidth]="64">
-            <ul nz-menu nzMode="inline">
-              <ng-container *ngTemplateOutlet="menuTpl; context: { $implicit: menuItems }"></ng-container>
-              <ng-template #menuTpl let-menuItems>
-                @for (menu of menuItems; track menu) {
-                  @if (!menu.children) {
-                    <li nz-menu-item [nzPaddingLeft]="menu.level * 24" [routerLink]="menu.path" nzMatchRouter>
-                      @if (menu.icon) {
-                        <nz-icon [nzType]="menu.icon" />
-                      }
-                      <span>{{ menu.title }}</span>
-                    </li>
-                  } @else {
-                    <li
-                      nz-submenu
-                      [nzPaddingLeft]="menu.level * 24"
-                      [nzTitle]="menu.title"
-                      [nzIcon]="menu.icon"
-                      [nzOpen]="selectedKey.includes(menu.path)"
-                    >
-                      <ul>
-                        <ng-container *ngTemplateOutlet="menuTpl; context: { $implicit: menu.children }"></ng-container>
-                      </ul>
-                    </li>
-                  }
-                }
-              </ng-template>
-            </ul>
-          </nz-sider>
-
-          <nz-layout class="bg-[#f5f5f5]">
-            <nz-breadcrumb class="!px-[24px] !py-[16px] !pb-[0]" [nzAutoGenerate]="true"> </nz-breadcrumb>
-            <nz-content class="content">
-              <div class="content-wrapper">
-                <!-- 路由出口 -->
-                <router-outlet></router-outlet>
-              </div>
-            </nz-content>
-
-            <nz-footer>
-              <div class="footer-content">
-                <span>NgStudyLab ©2024 - 简约设计</span>
-                <span class="version">v1.0.0</span>
-              </div>
-            </nz-footer>
-          </nz-layout>
-        </nz-layout>
-      </nz-layout>
+        <div class="breadcrumb-container" *ngIf="!isHomePage" [@slideDown]>
+          <div class="breadcrumb-inner">
+            <button nz-button nzType="text" class="back-btn" (click)="goHome()"><nz-icon nzType="arrow-left" /><span>返回首页</span></button>
+            <div class="breadcrumb-path">
+              <span class="crumb-item home" (click)="goHome()"><nz-icon nzType="home" /></span>
+              <nz-icon nzType="right" class="separator" />
+              <span class="crumb-item current">{{ currentPageTitle }}</span>
+            </div>
+          </div>
+        </div>
+        <main class="main-container" [class.is-home]="isHomePage"><router-outlet /></main>
+        <footer class="minimal-footer" *ngIf="!isHomePage">
+          <div class="footer-inner">
+            <span>© {{ year }} NgStudyLab</span><span class="dot"></span><span>Angular 学习实验室</span>
+          </div>
+        </footer>
+      </div>
     </nz-water-mark>
   `,
   styleUrls: ['./layout.component.less'],
-  imports: [
-    CommonModule,
-    NzLayoutModule,
-    NzMenuModule,
-    NzIconModule,
-    NzButtonModule,
-    NzBreadCrumbModule,
-    NzDropDownModule,
-    RouterModule,
-    ProcessBarComponent,
-    NzWaterMarkModule,
-  ],
-
+  imports: [CommonModule, NzIconModule, NzButtonModule, RouterModule, ProcessBarComponent, NzWaterMarkModule],
   animations: [
-    trigger('rotateAnimation', [
+    trigger('iconRotate', [
       state('default', style({ transform: 'rotate(0deg)' })),
-      state('rotated', style({ transform: `rotate(${36000 * 50}deg)` })),
-      transition('default => rotated', [animate('59s cubic-bezier(0.9, 0, 0.84, 1)')]),
+      state('hover', style({ transform: `rotate(${36000 * 50}deg)` })),
+      transition('default => hover', [animate('59s cubic-bezier(0.9, 0, 0.84, 1)')]),
+    ]),
+    trigger('slideDown', [
+      transition(':enter', [
+        style({ opacity: 0, transform: 'translateY(-10px)' }),
+        animate('0.3s ease-out', style({ opacity: 1, transform: 'translateY(0)' })),
+      ]),
     ]),
   ],
 })
 export class LayoutComponent {
-  isCollapsed = false;
-  hoverState: 'default' | 'rotated' = 'default';
-  themeState: 'default' | 'rotated' = 'default';
-  // 导航菜单数据
-  menuItems: MenuItem[] = ROUTES;
-
+  themeState: 'default' | 'hover' = 'default';
+  githubState: 'default' | 'hover' = 'default';
+  year = new Date().getFullYear();
+  isHomePage = true;
+  currentPageTitle = '';
+  private routeTitles: Record<string, string> = {
+    '/tools': '工具',
+    '/tools/svg-generate': 'SVG生成器',
+    '/tools/color-translate': '颜色转换器',
+    '/oss': 'OSS',
+    '/oss/upload': 'OSS上传',
+    '/oss/list': 'OSS列表',
+  };
   constructor(
     public themeService: ThemeService,
     private router: Router,
-  ) {}
-
-  get selectedKey() {
-    return this.router.routerState.snapshot.url || 'home';
+  ) {
+    this.updatePageState();
+    this.router.events.pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd)).subscribe(() => this.updatePageState());
   }
-
-  selectMenu(item: MenuItem): void {
-    this.router.navigate([item.path]);
+  goHome(): void {
+    this.router.navigate(['/home']);
   }
-
   goToGithub(): void {
-    window.open('https://github.com/ng-study-lab', '_blank');
+    window.open('https://github.com/yinjiajun223', '_blank');
+  }
+  private updatePageState(): void {
+    const url = this.router.url;
+    this.isHomePage = url === '/' || url === '/home';
+    this.currentPageTitle = this.routeTitles[url] || '页面';
   }
 }

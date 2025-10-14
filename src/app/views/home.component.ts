@@ -1,169 +1,122 @@
-import { Component, OnInit, ChangeDetectorRef, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router, RouterModule } from '@angular/router';
+import { NzIconModule } from 'ng-zorro-antd/icon';
+import { NzButtonModule } from 'ng-zorro-antd/button';
+
+interface NavCard {
+  title: string;
+  description: string;
+  icon: string;
+  route: string;
+  color: string;
+  items?: string[];
+}
 
 @Component({
   selector: 'app-home',
+  standalone: true,
+  imports: [CommonModule, RouterModule, NzIconModule, NzButtonModule],
+  styleUrls: ['./home.component.less'],
   template: `
-    <div class="home-container">
-      <div class="hero-section">
-        <div class="content">
-          <h1 class="main-title">
-            <span class="typewriter" [innerHTML]="displayText"></span>
+    <div class="home-hub">
+      <!-- Hero Section -->
+      <section class="hero">
+        <div class="hero-content">
+          <h1 class="hero-title">
+            <span class="gradient-text">Angular Study Lab</span>
           </h1>
-          <div class="subtitle">
-            <span class="fade-in-text" [style.opacity]="subtitleOpacity"> 一个Angular19学习实验室 </span>
+          <p class="hero-subtitle">探索现代 Angular 19 开发 · 工具集 · 实验空间</p>
+          <p class="hero-desc">一个专注于 Angular 学习与实践的个人实验室，整合常用开发工具与功能演示</p>
+        </div>
+      </section>
+
+      <section class="nav-cards">
+        <div class="cards-grid">
+          @for (card of navCards; track card.route) {
+            <div class="nav-card" [style.--card-color]="card.color" (click)="navigateTo(card.route)">
+              <div class="card-icon">
+                <nz-icon [nzType]="card.icon" nzTheme="outline" />
+              </div>
+              <div class="card-content">
+                <h3 class="card-title">{{ card.title }}</h3>
+                <p class="card-desc">{{ card.description }}</p>
+                @if (card.items && card.items.length > 0) {
+                  <div class="card-items">
+                    @for (item of card.items; track item) {
+                      <span class="item-tag">{{ item }}</span>
+                    }
+                  </div>
+                }
+              </div>
+              <div class="card-arrow">
+                <nz-icon nzType="arrow-right" />
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="quick-info">
+        <div class="info-grid">
+          <div class="info-item">
+            <nz-icon nzType="rocket" nzTheme="outline" />
+            <span>Angular 19 + Standalone</span>
           </div>
-          <div class="description">
-            <p class="fade-in-text delay-1" [style.opacity]="descriptionOpacity">探索最新的Angular技术栈，体验Angular开发的乐趣</p>
-            <p class="fade-in-text delay-2" [style.opacity]="descriptionOpacity">包含组件开发、状态管理、路由导航等完整功能演示</p>
-            <p class="fade-in-text delay-3" [style.opacity]="descriptionOpacity">Angular学习demo、个人常用工具集合</p>
+          <div class="info-item">
+            <nz-icon nzType="thunderbolt" nzTheme="outline" />
+            <span>Signals + GSAP 动画</span>
+          </div>
+          <div class="info-item">
+            <nz-icon nzType="tool" nzTheme="outline" />
+            <span>实用工具集成</span>
+          </div>
+          <div class="info-item">
+            <nz-icon nzType="experiment" nzTheme="outline" />
+            <span>持续实验更新</span>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: [
-    `
-      .hero-section {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 2rem;
-        position: relative;
-        z-index: 1;
-      }
-
-      .content {
-        text-align: center;
-        max-width: 800px;
-        color: #2c3e50;
-      }
-
-      .main-title {
-        font-size: 3.5rem;
-        font-weight: 700;
-        margin-bottom: 1rem;
-        line-height: 1.2;
-        position: relative;
-      }
-
-      .typewriter {
-        display: inline-block;
-      }
-
-      @keyframes blink {
-        0%,
-        50% {
-          opacity: 1;
-        }
-        51%,
-        100% {
-          opacity: 0;
-        }
-      }
-
-      .subtitle {
-        font-size: 1.5rem;
-        margin-bottom: 2rem;
-      }
-
-      .description {
-        margin-bottom: 3rem;
-      }
-
-      .description p {
-        font-size: 1.1rem;
-        margin-bottom: 1rem;
-        line-height: 1.6;
-      }
-
-      .fade-in-text {
-        transition: opacity 0.8s ease-in-out;
-        opacity: 0;
-      }
-
-      .fade-in-text.delay-1 {
-        transition-delay: 0.5s;
-      }
-
-      .fade-in-text.delay-2 {
-        transition-delay: 1s;
-      }
-
-      .fade-in-text.delay-3 {
-        transition-delay: 1.5s;
-      }
-
-      @media (max-width: 768px) {
-        .main-title {
-          font-size: 2.5rem;
-        }
-
-        .subtitle {
-          font-size: 1.2rem;
-        }
-      }
-    `,
-  ],
 })
-export class HomeComponent implements OnInit {
-  displayText = '';
-  subtitleOpacity = 0;
-  descriptionOpacity = 0;
+export class HomeComponent {
+  navCards: NavCard[] = [
+    {
+      title: '🛠️ 工具箱',
+      description: '实用的开发工具集合，提高效率的小助手',
+      icon: 'tool',
+      route: '/tools',
+      color: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+      items: ['SVG 生成', '颜色转换', '更多工具'],
+    },
+    {
+      title: '☁️ OSS 管理',
+      description: '对象存储服务演示，文件上传与管理',
+      icon: 'cloud-upload',
+      route: '/oss',
+      color: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+      items: ['文件上传', '列表管理', '批量操作'],
+    },
+    {
+      title: '🧪 实验区',
+      description: 'Angular 19 新特性与技术探索（敬请期待）',
+      icon: 'experiment',
+      route: '/home',
+      color: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+      items: ['Signals', '组件演示', '性能优化'],
+    },
+  ];
 
-  private fullText = 'Angular Study Lab';
-  private currentIndex = 0;
-  private isErasing = false;
-  private cdr = inject(ChangeDetectorRef);
+  constructor(private router: Router) {}
 
-  constructor() {}
-
-  ngOnInit() {
-    this.startTypewriterEffect();
+  navigateTo(route: string): void {
+    if (route !== '/home') {
+      this.router.navigate([route]);
+    }
   }
 
-  private startTypewriterEffect() {
-    const typeSpeed = 150;
-    const eraseSpeed = 100;
-    const pauseTime = 2000;
-
-    const type = () => {
-      if (!this.isErasing && this.currentIndex < this.fullText.length) {
-        this.displayText += this.fullText.charAt(this.currentIndex);
-        this.currentIndex++;
-        this.cdr.markForCheck();
-        setTimeout(type, typeSpeed);
-      } else if (!this.isErasing && this.currentIndex === this.fullText.length) {
-        this.fadeInOtherElements();
-        setTimeout(() => {
-          this.isErasing = true;
-          type();
-        }, pauseTime);
-      } else if (this.isErasing && this.currentIndex > 0) {
-        this.displayText = this.fullText.substring(0, this.currentIndex - 1);
-        this.currentIndex--;
-        this.cdr.markForCheck();
-        setTimeout(type, eraseSpeed);
-      } else if (this.isErasing && this.currentIndex === 0) {
-        this.isErasing = false;
-        setTimeout(type, typeSpeed);
-      }
-    };
-
-    setTimeout(() => {
-      type();
-    }, 500);
-  }
-
-  private fadeInOtherElements() {
-    setTimeout(() => {
-      this.subtitleOpacity = 1;
-      this.cdr.markForCheck();
-    }, 500);
-
-    setTimeout(() => {
-      this.descriptionOpacity = 1;
-      this.cdr.markForCheck();
-    }, 1000);
+  goToGithub(): void {
+    window.open('https://github.com/ng-study-lab', '_blank');
   }
 }

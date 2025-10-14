@@ -163,14 +163,19 @@ interface RgbaColor {
   styles: [
     `
       .color-preview-box {
-        width: 28px; // 稍微大一点的方块
+        width: 28px;
         height: 28px;
-        border: 1px solid #ddd; // 边框
+        border: 1px solid #ddd;
         display: inline-block;
         vertical-align: middle;
         margin-left: 8px;
-        border-radius: 4px; // 圆角
-        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05); // 内阴影，增加立体感
+        border-radius: 4px;
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+      }
+
+      :host-context(html.dark) .color-preview-box {
+        border-color: rgba(255, 255, 255, 0.2);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
       }
     `,
   ],

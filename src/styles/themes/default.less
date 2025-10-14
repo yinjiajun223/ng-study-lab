@@ -1,11 +1,144 @@
 @import (multiple) '../../../node_modules/ng-zorro-antd/src/style/themes/default.less';
 @import './base.less';
 
-// @layout-header-background: red;
-
 // 头部背景色
 @layout-header-background: #fff;
 
 ::selection {
   background: #008c8c;
+}
+
+// ==================== Layout 组件主题变量 ====================
+@header-bg: rgba(255, 255, 255, 0.7);
+@header-border: rgba(0, 0, 0, 0.05);
+@action-btn-color: rgba(0, 0, 0, 0.65);
+@action-btn-hover: #69c0ff;
+
+@breadcrumb-bg: rgba(0, 0, 0, 0.02);
+@breadcrumb-border: rgba(0, 0, 0, 0.05);
+@back-btn-color: rgba(0, 0, 0, 0.65);
+@back-btn-hover-bg: rgba(24, 144, 255, 0.08);
+@back-btn-hover-color: #1890ff;
+
+@crumb-color: rgba(0, 0, 0, 0.45);
+@crumb-current-color: rgba(0, 0, 0, 0.85);
+@crumb-home-hover: #1890ff;
+@separator-color: rgba(0, 0, 0, 0.25);
+
+@main-bg: rgba(250, 250, 250, 0.5);
+@footer-bg: rgba(0, 0, 0, 0.015);
+@footer-border: rgba(0, 0, 0, 0.05);
+@footer-color: rgba(0, 0, 0, 0.45);
+
+// ==================== Home 组件主题变量 ====================
+@home-hub-bg: linear-gradient(180deg, rgba(24, 144, 255, 0.03) 0%, transparent 40%);
+@hero-subtitle-color: rgba(0, 0, 0, 0.75);
+@hero-desc-color: rgba(0, 0, 0, 0.55);
+@nav-card-bg: rgba(255, 255, 255, 0.6);
+@nav-card-border: rgba(0, 0, 0, 0.08);
+@card-title-color: rgba(0, 0, 0, 0.85);
+@card-desc-color: rgba(0, 0, 0, 0.6);
+@item-tag-bg: rgba(0, 0, 0, 0.05);
+@item-tag-color: rgba(0, 0, 0, 0.65);
+@info-item-bg: rgba(0, 0, 0, 0.02);
+@info-item-border: rgba(0, 0, 0, 0.05);
+@info-item-color: rgba(0, 0, 0, 0.75);
+@info-icon-color: #1890ff;
+@info-item-hover-bg: rgba(24, 144, 255, 0.05);
+@info-item-hover-border: rgba(24, 144, 255, 0.2);
+
+// ==================== Tools/OSS 索引页主题变量 ====================
+@page-title-color: rgba(0, 0, 0, 0.85);
+@page-desc-color: rgba(0, 0, 0, 0.55);
+
+// Tools 卡片
+@tool-card-bg: rgba(255, 255, 255, 0.6);
+@tool-card-border: rgba(0, 0, 0, 0.08);
+@tool-card-hover-shadow: rgba(105, 192, 255, 0.35);
+@tool-card-hover-border: rgba(105, 192, 255, 0.15);
+
+// OSS 卡片
+@oss-card-bg: rgba(255, 255, 255, 0.6);
+@oss-card-border: rgba(0, 0, 0, 0.08);
+@oss-card-hover-shadow: rgba(240, 147, 251, 0.35);
+@oss-card-hover-border: rgba(240, 147, 251, 0.15);
+
+// ==================== 全局组件样式 ====================
+body {
+  background: #fafafa;
+  color: rgba(0, 0, 0, 0.85);
+}
+
+.ant-card {
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.06);
+}
+
+.ant-input,
+.ant-input-number,
+textarea.ant-input {
+  background: #ffffff;
+  border-color: #d9d9d9;
+  color: rgba(0, 0, 0, 0.85);
+
+  &::placeholder {
+    color: rgba(0, 0, 0, 0.35);
+  }
+
+  &:hover {
+    border-color: #69c0ff;
+  }
+
+  &:focus {
+    border-color: #1890ff;
+    box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.15);
+  }
+}
+
+.ant-form-item-label > label {
+  color: rgba(0, 0, 0, 0.85);
+}
+
+.ant-btn-default {
+  background: #ffffff;
+  border-color: #d9d9d9;
+  color: rgba(0, 0, 0, 0.85);
+
+  &:hover {
+    background: #fafafa;
+    border-color: #69c0ff;
+    color: #1890ff;
+  }
+}
+
+.ant-table {
+  background: #ffffff;
+
+  .ant-table-thead > tr > th {
+    background: #fafafa;
+    border-color: #f0f0f0;
+    color: rgba(0, 0, 0, 0.85);
+  }
+
+  .ant-table-tbody > tr > td {
+    border-color: #f0f0f0;
+    color: rgba(0, 0, 0, 0.85);
+  }
+
+  .ant-table-tbody > tr:hover > td {
+    background: rgba(24, 144, 255, 0.05);
+  }
+}
+
+::-webkit-scrollbar-track {
+  background: #f5f5f5;
+  border-left-color: rgba(244, 244, 244, 0.14);
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #d2d2d2;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #a0a0a0;
 }
