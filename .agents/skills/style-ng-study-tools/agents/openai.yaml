@@ -1,0 +1,4 @@
+interface:
+  display_name: 'NgStudy 工具页设计'
+  short_description: '统一 NgStudyLab 工具页面结构、主题与交互样式'
+  default_prompt: 'Use $style-ng-study-tools to build or restyle a tool page in this repository.'

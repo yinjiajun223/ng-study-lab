@@ -2,7 +2,7 @@
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink, RouterLinkActive, RouterOutlet, NavigationEnd } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet, NavigationEnd } from '@angular/router';
 import { ThemeService } from '../core/base/theme.serve';
 import { ProcessBarComponent } from './process-bar.component';
 import { filter } from 'rxjs/operators';
@@ -36,7 +36,9 @@ import { filter } from 'rxjs/operators';
       @if (!isHomePage) {
         <div class="breadcrumb-container">
           <div class="breadcrumb-inner">
-            <button type="button" class="back-btn" (click)="goHome()"><nz-icon nzType="arrow-left" /><span>返回首页</span></button>
+            <button type="button" class="back-btn" (click)="goBack()">
+              <nz-icon nzType="arrow-left" /><span>{{ backButtonLabel }}</span>
+            </button>
             <div class="breadcrumb-path">
               <span>NgStudyLab</span>
               <nz-icon nzType="right" class="separator" />
@@ -61,13 +63,14 @@ import { filter } from 'rxjs/operators';
 export class LayoutComponent {
   year = new Date().getFullYear();
   isHomePage = true;
+  isToolDetailPage = false;
+  backButtonLabel = '返回首页';
   currentPageTitle = '';
   private readonly destroyRef = inject(DestroyRef);
 
   constructor(
     public themeService: ThemeService,
     private router: Router,
-    private activatedRoute: ActivatedRoute,
   ) {
     this.updatePageState();
     this.router.events
@@ -78,23 +81,28 @@ export class LayoutComponent {
       .subscribe(() => this.updatePageState());
   }
   goHome(): void {
-    this.router.navigate(['/home']);
+    void this.router.navigate(['/home']);
+  }
+  goBack(): void {
+    void this.router.navigate([this.isToolDetailPage ? '/tools' : '/home']);
   }
   goToGithub(): void {
-    window.open('https://github.com/yinjiajun223', '_blank', 'noopener,noreferrer');
+    window.open('https://github.com/yinjiajun223/ng-study-lab', '_blank', 'noopener,noreferrer');
   }
   private updatePageState(): void {
-    const url = this.router.url;
-    this.isHomePage = url === '/' || url === '/home';
+    const path = this.router.url.split(/[?#]/, 1)[0];
+    this.isHomePage = path === '/' || path === '/home';
+    this.isToolDetailPage = path.startsWith('/tools/');
+    this.backButtonLabel = this.isToolDetailPage ? '返回工具列表' : '返回首页';
     this.currentPageTitle = this.getCurrentPageTitle();
   }
 
   private getCurrentPageTitle(): string {
-    let currentRoute = this.activatedRoute.firstChild;
+    let currentRoute = this.router.routerState.snapshot.root.firstChild;
     let title = '';
 
     while (currentRoute) {
-      title = currentRoute.snapshot.data['breadcrumb'] ?? title;
+      title = currentRoute.data['breadcrumb'] ?? title;
       currentRoute = currentRoute.firstChild;
     }
 

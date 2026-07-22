@@ -2,9 +2,14 @@
   display: block;
 
   .home-page {
+    display: grid;
+    box-sizing: border-box;
     width: min(1200px, calc(100% - 48px));
+    min-height: calc(100vh - 69px);
+    min-height: calc(100dvh - 69px);
     margin: 0 auto;
-    padding: clamp(56px, 8vw, 104px) 0 48px;
+    padding: clamp(40px, 6vh, 72px) 0;
+    align-items: center;
   }
 
   @media (max-width: 640px) {

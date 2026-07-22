@@ -1,6 +1,10 @@
 {
   "name": "ng-study-lab",
   "version": "0.0.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yinjiajun223/ng-study-lab.git"
+  },
   "scripts": {
     "ng": "ng",
     "start": "ng serve --port 3000 --host 0.0.0.0",

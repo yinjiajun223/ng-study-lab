@@ -1,0 +1,104 @@
+:host {
+  .svg-page {
+    color: var(--text-primary);
+  }
+
+  .eyebrow,
+  .step-number,
+  .panel-heading > span,
+  .field-heading > span,
+  .zoom-heading output {
+    color: var(--accent-color);
+  }
+
+  .description,
+  .format-note,
+  .upload-zone small,
+  .privacy-note,
+  .zoom-marks,
+  .empty-preview small {
+    color: var(--text-secondary);
+  }
+
+  .editor-panel,
+  .source-column,
+  .preview-column {
+    background: var(--surface-bg);
+    border-color: var(--surface-border);
+    box-shadow: var(--surface-shadow);
+  }
+
+  .upload-zone,
+  .svg-input,
+  .preview-stage,
+  .button {
+    color: var(--text-primary);
+    background: var(--surface-muted);
+    border-color: var(--surface-border);
+  }
+
+  .upload-zone:hover,
+  .upload-zone:focus-visible,
+  .svg-input:focus,
+  .button:hover {
+    border-color: var(--accent-border);
+  }
+
+  .upload-zone:focus-visible,
+  .svg-input:focus {
+    box-shadow: 0 0 0 3px var(--accent-focus);
+  }
+
+  .upload-mark,
+  .status-dot,
+  .format-note span {
+    background: var(--accent-color);
+  }
+
+  .svg-input {
+    color: var(--code-panel-text);
+    background: var(--code-panel-bg);
+  }
+
+  .button:hover {
+    color: var(--accent-color);
+  }
+
+  .button-primary {
+    color: #fff;
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+
+    &:hover {
+      color: #fff;
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+  }
+
+  .button-quiet {
+    color: var(--text-secondary);
+    background: transparent;
+  }
+
+  .preview-stage {
+    background-color: var(--surface-muted);
+    background-image:
+      linear-gradient(45deg, var(--accent-row) 25%, transparent 25%), linear-gradient(-45deg, var(--accent-row) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, var(--accent-row) 75%), linear-gradient(-45deg, transparent 75%, var(--accent-row) 75%);
+  }
+
+  .status-dot.is-idle {
+    background: var(--text-secondary);
+  }
+
+  .empty-preview span {
+    color: var(--accent-color);
+    background: var(--accent-surface);
+    border-color: var(--accent-border);
+  }
+
+  input[type='range'] {
+    accent-color: var(--accent-color);
+  }
+}
