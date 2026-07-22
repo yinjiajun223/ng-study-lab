@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
+import { FrownTwoTone } from '@ant-design/icons-angular/icons';
 import { NzButtonModule } from 'ng-zorro-antd/button';
-import { NzIconModule } from 'ng-zorro-antd/icon';
+import { NzIconModule, provideNzIconsPatch } from 'ng-zorro-antd/icon';
 import { NzResultModule } from 'ng-zorro-antd/result';
 
 @Component({
@@ -20,6 +21,7 @@ import { NzResultModule } from 'ng-zorro-antd/result';
     </ng-template>
   `,
   imports: [NzResultModule, NzButtonModule, NzIconModule],
+  providers: [provideNzIconsPatch([FrownTwoTone])],
 })
 export class NotFoundComponent {
   back() {

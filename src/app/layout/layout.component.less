@@ -1,66 +1,44 @@
 @import '../../styles/themes/mixin.less';
 
-// themeMixin 中只写公共的结构性样式，使用变量引用主题文件中定义的颜色
 .themeMixin({
   :host {
     .minimal-header {
       background: @header-bg;
-      border-bottom: 1px solid @header-border;
+      border-color: @header-border;
     }
 
-    .action-btn {
-      color: @action-btn-color;
-
-      &:hover {
-        color: @action-btn-hover;
-      }
+    .logo-copy strong,
+    .primary-nav a.active {
+      color: @card-title-color;
     }
 
-    .breadcrumb-container {
-      background: @breadcrumb-bg;
-      border-bottom: 1px solid @breadcrumb-border;
-    }
-
-    .back-btn {
-      color: @back-btn-color;
-
-      &:hover {
-        background: @back-btn-hover-bg;
-        color: @back-btn-hover-color;
-      }
-    }
-
-    .crumb-item {
-      color: @crumb-color;
-
-      &.home:hover {
-        color: @crumb-home-hover;
-      }
-
-      &.current {
-        color: @crumb-current-color;
-      }
-    }
-
-    .separator {
-      color: @separator-color;
-    }
-
-    .main-container {
-      background: @main-bg;
-
-      &.is-home {
-        background: transparent;
-      }
-    }
-
-    .minimal-footer {
-      background: @footer-bg;
-      border-top: 1px solid @footer-border;
-    }
-
+    .logo-copy small,
+    .primary-nav a,
+    .breadcrumb-path,
     .footer-inner {
-      color: @footer-color;
+      color: @card-desc-color;
+    }
+
+    .primary-nav a:hover,
+    .action-btn:hover,
+    .back-btn:hover {
+      color: @accent-color;
+    }
+
+    .action-btn,
+    .back-btn {
+      color: @action-btn-color;
+      background: @header-highlight;
+      border-color: @header-border;
+    }
+
+    .breadcrumb-container,
+    .minimal-footer {
+      border-color: @header-border;
+    }
+
+    .crumb-item.current {
+      color: @card-title-color;
     }
   }
 });
@@ -75,198 +53,217 @@
     min-height: 100vh;
   }
 
-  /* ==================== Minimal Header ==================== */
   .minimal-header {
     position: sticky;
     top: 0;
     z-index: 100;
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-bottom: 1px solid;
+    backdrop-filter: blur(18px) saturate(145%);
   }
 
   .header-inner {
-    max-width: 1600px;
-    margin: 0 auto;
-    padding: 0 clamp(20px, 5vw, 64px);
-    height: 72px;
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    justify-content: space-between;
+    width: min(1200px, calc(100% - 48px));
+    height: 68px;
+    margin: 0 auto;
   }
 
-  /* Logo */
   .logo {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: 11px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: left;
     cursor: pointer;
-    user-select: none;
-    transition: transform 0.3s;
+  }
 
-    &:hover {
-      transform: translateY(-2px);
+  .logo-mark {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    color: #fff;
+    background: #6f5ee8;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 800;
+    place-items: center;
+  }
+
+  .logo-copy {
+    display: grid;
+    gap: 1px;
+
+    strong {
+      font-size: 14px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    small {
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
     }
   }
 
-  .logo-text {
-    font-size: clamp(20px, 3vw, 28px);
-    font-weight: 800;
-    letter-spacing: -0.5px;
-    background: linear-gradient(135deg, #69c0ff 0%, #b37feb 50%, #ff85c0 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .logo-badge {
-    display: inline-block;
-    padding: 2px 8px;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-    background: linear-gradient(135deg, #69c0ff, #b37feb);
-    color: #fff;
-    border-radius: 6px;
-    transform: translateY(-4px);
-  }
-
-  /* Header Actions */
-  .header-actions {
+  .primary-nav {
     display: flex;
     align-items: center;
+    gap: 30px;
+
+    a {
+      position: relative;
+      padding: 24px 0 22px;
+      font-size: 13px;
+      text-decoration: none;
+      transition: color 0.2s ease;
+
+      &::after {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: 2px;
+        background: #6f5ee8;
+        opacity: 0;
+        content: '';
+        transform: scaleX(0.4);
+        transition:
+          opacity 0.2s ease,
+          transform 0.2s ease;
+      }
+
+      &.active::after {
+        opacity: 1;
+        transform: scaleX(1);
+      }
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    justify-self: end;
     gap: 8px;
   }
 
   .action-btn {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 20px;
-    transition: color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 36px;
+    height: 36px;
+    border: 1px solid;
+    border-radius: 9px;
+    font-size: 16px;
+    transition:
+      color 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.2s ease;
+
+    &:hover {
+      transform: translateY(-1px);
+    }
   }
 
-  /* ==================== Breadcrumb ==================== */
+  .breadcrumb-container {
+    border-bottom: 1px solid;
+  }
+
   .breadcrumb-inner {
-    max-width: 1600px;
-    margin: 0 auto;
-    padding: 16px clamp(20px, 5vw, 64px);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 24px;
+    width: min(1200px, calc(100% - 48px));
+    min-height: 56px;
+    margin: 0 auto;
   }
 
   .back-btn {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 8px 16px;
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: 500;
-    transition: all 0.25s;
-
-    nz-icon {
-      font-size: 14px;
-    }
+    border: 1px solid;
+    border-radius: 8px;
+    font-size: 12px;
+    transition: color 0.2s ease;
   }
 
   .breadcrumb-path {
     display: flex;
     align-items: center;
-    gap: 12px;
-    font-size: 14px;
-  }
-
-  .crumb-item {
-    display: inline-flex;
-    align-items: center;
-    transition: color 0.2s;
-
-    &.home {
-      cursor: pointer;
-    }
-
-    &.current {
-      font-weight: 500;
-    }
+    gap: 10px;
+    font-size: 11px;
   }
 
   .separator {
-    font-size: 12px;
+    font-size: 9px;
+    opacity: 0.55;
   }
 
-  /* ==================== Main Content ==================== */
+  .crumb-item.current {
+    font-weight: 650;
+  }
+
   .main-container {
     flex: 1;
     width: 100%;
-    min-height: calc(100vh - 80px);
-
-    &.is-home {
-      min-height: calc(100vh - 80px);
-    }
 
     &:not(.is-home) {
-      padding: clamp(32px, 6vh, 80px) clamp(20px, 5vw, 64px);
-      max-width: 1600px;
+      width: min(1200px, calc(100% - 48px));
       margin: 0 auto;
+      padding: clamp(56px, 8vw, 96px) 0;
     }
   }
 
-  /* ==================== Footer ==================== */
   .minimal-footer {
-    padding: 24px clamp(20px, 5vw, 64px);
+    border-top: 1px solid;
   }
 
   .footer-inner {
-    max-width: 1600px;
-    margin: 0 auto;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    font-size: 13px;
-
-    .dot {
-      opacity: 0.5;
-    }
+    justify-content: space-between;
+    width: min(1200px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 24px 0;
+    font-size: 11px;
   }
 
-  /* ==================== Responsive ==================== */
-  @media (max-width: 768px) {
+  @media (max-width: 680px) {
+    .header-inner,
+    .breadcrumb-inner,
+    .footer-inner {
+      width: min(100% - 32px, 1200px);
+    }
+
     .header-inner {
-      height: 60px;
-      padding: 0 20px;
+      grid-template-columns: 1fr auto;
     }
 
-    .logo-text {
-      font-size: 20px;
+    .primary-nav {
+      display: none;
     }
 
-    .logo-badge {
-      font-size: 10px;
-      padding: 2px 6px;
+    .logo-copy small {
+      display: none;
     }
 
-    .action-btn {
-      width: 38px;
-      height: 38px;
-      font-size: 18px;
-    }
-
-    .breadcrumb-inner {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 12px;
+    .breadcrumb-path {
+      display: none;
     }
 
     .main-container:not(.is-home) {
-      padding: 24px 20px;
+      width: min(100% - 32px, 1200px);
+      padding: 48px 0;
+    }
+
+    .footer-inner {
+      gap: 12px;
+      flex-direction: column;
     }
   }
 }

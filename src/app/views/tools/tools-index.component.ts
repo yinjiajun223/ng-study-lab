@@ -1,31 +1,41 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { NzIconModule } from 'ng-zorro-antd/icon';
+import { BgColorsOutline, FileImageOutline } from '@ant-design/icons-angular/icons';
+import { NzIconModule, provideNzIconsPatch } from 'ng-zorro-antd/icon';
 
 @Component({
   selector: 'app-tools-index',
   standalone: true,
-  imports: [CommonModule, RouterModule, NzIconModule],
+  imports: [RouterModule, NzIconModule],
+  providers: [provideNzIconsPatch([BgColorsOutline, FileImageOutline])],
   styleUrls: ['./tools-index.component.less'],
   template: `
-    <div class="tools-index">
-      <h1 class="page-title">🛠️ 工具箱</h1>
-      <p class="page-desc">选择一个工具开始使用</p>
+    <div class="tools-page">
+      <header class="page-header">
+        <p class="eyebrow">Utility collection</p>
+        <h1>为日常开发准备的工具。</h1>
+        <p class="page-description">没有复杂配置，打开即可使用。</p>
+      </header>
+
       <div class="tools-grid">
         <a routerLink="/tools/svg-generate" class="tool-card">
-          <div class="tool-icon">
-            <nz-icon nzType="file-image" nzTheme="outline" />
+          <div class="card-meta"><span>01</span><nz-icon nzType="arrow-up" /></div>
+          <div class="tool-icon"><nz-icon nzType="file-image" /></div>
+          <div class="card-copy">
+            <p>Graphics</p>
+            <h2>SVG Studio</h2>
+            <span>上传、编辑、预览和复制 SVG 代码。</span>
           </div>
-          <h3>SVG 生成器</h3>
-          <p>生成和编辑 SVG 图形</p>
         </a>
+
         <a routerLink="/tools/color-translate" class="tool-card">
-          <div class="tool-icon">
-            <nz-icon nzType="bg-colors" nzTheme="outline" />
+          <div class="card-meta"><span>02</span><nz-icon nzType="arrow-up" /></div>
+          <div class="tool-icon"><nz-icon nzType="bg-colors" /></div>
+          <div class="card-copy">
+            <p>Color</p>
+            <h2>Color Converter</h2>
+            <span>快速转换 RGB、HEX、HEXA 等颜色格式。</span>
           </div>
-          <h3>颜色转换器</h3>
-          <p>RGB/HEX/HSL 颜色格式转换</p>
         </a>
       </div>
     </div>

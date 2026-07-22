@@ -1,122 +1,113 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Router, RouterModule } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { NzIconModule } from 'ng-zorro-antd/icon';
-import { NzButtonModule } from 'ng-zorro-antd/button';
 
-interface NavCard {
-  title: string;
-  description: string;
-  icon: string;
-  route: string;
-  color: string;
-  items?: string[];
-}
+@Component({
+  selector: 'app-home-hero',
+  standalone: true,
+  imports: [RouterLink, NzIconModule],
+  styleUrls: ['./home-hero.component.less'],
+  template: `
+    <section class="hero-section">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span>Personal Angular Lab</p>
+        <h1>Build small.<br /><em>Learn deeply.</em></h1>
+        <p class="hero-description">一个用于探索 Angular、沉淀前端实践和打造日常开发工具的个人实验室。</p>
+        <div class="hero-actions">
+          <a class="primary-action" routerLink="/tools">
+            打开工具箱
+            <nz-icon nzType="arrow-right" />
+          </a>
+          <a class="secondary-action" href="https://github.com/yinjiajun223" target="_blank" rel="noopener noreferrer">
+            <nz-icon nzType="github" />
+            GitHub
+          </a>
+        </div>
+      </div>
+
+      <div class="code-panel" aria-label="项目技术栈示例">
+        <div class="panel-header">
+          <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <span>lab.config.ts</span>
+          <span class="panel-status">ready</span>
+        </div>
+        <div class="code-content" aria-hidden="true">
+          <div><span class="line-number">01</span><span class="code-keyword">const</span> lab = &#123;</div>
+          <div><span class="line-number">02</span>&nbsp;&nbsp;framework: <span class="code-string">'Angular 19'</span>,</div>
+          <div><span class="line-number">03</span>&nbsp;&nbsp;architecture: <span class="code-string">'Standalone'</span>,</div>
+          <div><span class="line-number">04</span>&nbsp;&nbsp;changeDetection: <span class="code-string">'Zoneless'</span>,</div>
+          <div><span class="line-number">05</span>&nbsp;&nbsp;status: <span class="code-value">'always learning'</span>,</div>
+          <div><span class="line-number">06</span>&#125;;</div>
+        </div>
+        <div class="panel-footer">
+          <span><i></i>Production build ready</span>
+          <span>TypeScript 5.7</span>
+        </div>
+      </div>
+    </section>
+  `,
+})
+class HomeHeroComponent {}
+
+@Component({
+  selector: 'app-home-workspace',
+  standalone: true,
+  imports: [RouterLink, NzIconModule],
+  styleUrls: ['./home-workspace.component.less'],
+  template: `
+    <section class="workspace-section">
+      <div class="section-heading">
+        <div>
+          <p class="section-label">Workspace</p>
+          <h2>这里有什么</h2>
+        </div>
+        <p>保持工具简单，让每一次练习都有结果。</p>
+      </div>
+
+      <div class="bento-grid">
+        <a class="feature-card tools-card" routerLink="/tools">
+          <div class="feature-topline"><span>01 / Tools</span><nz-icon nzType="arrow-up" class="diagonal-arrow" /></div>
+          <div class="feature-icon"><nz-icon nzType="tool" /></div>
+          <div class="feature-copy">
+            <h3>日常开发工具</h3>
+            <p>SVG 编辑、颜色格式转换，以及持续补充的小型效率工具。</p>
+            <div class="feature-tags"><span>SVG</span><span>Color</span><span>Utility</span></div>
+          </div>
+        </a>
+
+        <article class="feature-card experiment-card">
+          <div class="feature-topline"><span>02 / Experiments</span><span class="coming-soon">In progress</span></div>
+          <div class="experiment-visual" aria-hidden="true">
+            <span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><span class="orbit-core">ng</span>
+          </div>
+          <div class="feature-copy">
+            <h3>Angular 实验区</h3>
+            <p>Signals、组件模式、动画和性能实践。</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="stack-strip" aria-label="项目能力">
+      <div><span>01</span><strong>Standalone</strong><small>模块更轻，边界更清晰</small></div>
+      <div><span>02</span><strong>Signals</strong><small>现代响应式状态管理</small></div>
+      <div><span>03</span><strong>Zoneless</strong><small>更明确的变更检测</small></div>
+      <div><span>04</span><strong>Tooling</strong><small>面向真实场景的小工具</small></div>
+    </section>
+  `,
+})
+class HomeWorkspaceComponent {}
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterModule, NzIconModule, NzButtonModule],
+  imports: [HomeHeroComponent, HomeWorkspaceComponent],
   styleUrls: ['./home.component.less'],
   template: `
-    <div class="home-hub">
-      <!-- Hero Section -->
-      <section class="hero">
-        <div class="hero-content">
-          <h1 class="hero-title">
-            <span class="gradient-text">Angular Study Lab</span>
-          </h1>
-          <p class="hero-subtitle">探索现代 Angular 19 开发 · 工具集 · 实验空间</p>
-          <p class="hero-desc">一个专注于 Angular 学习与实践的个人实验室，整合常用开发工具与功能演示</p>
-        </div>
-      </section>
-
-      <section class="nav-cards">
-        <div class="cards-grid">
-          @for (card of navCards; track card.route) {
-            <div class="nav-card" [style.--card-color]="card.color" (click)="navigateTo(card.route)">
-              <div class="card-icon">
-                <nz-icon [nzType]="card.icon" nzTheme="outline" />
-              </div>
-              <div class="card-content">
-                <h3 class="card-title">{{ card.title }}</h3>
-                <p class="card-desc">{{ card.description }}</p>
-                @if (card.items && card.items.length > 0) {
-                  <div class="card-items">
-                    @for (item of card.items; track item) {
-                      <span class="item-tag">{{ item }}</span>
-                    }
-                  </div>
-                }
-              </div>
-              <div class="card-arrow">
-                <nz-icon nzType="arrow-right" />
-              </div>
-            </div>
-          }
-        </div>
-      </section>
-
-      <section class="quick-info">
-        <div class="info-grid">
-          <div class="info-item">
-            <nz-icon nzType="rocket" nzTheme="outline" />
-            <span>Angular 19 + Standalone</span>
-          </div>
-          <div class="info-item">
-            <nz-icon nzType="thunderbolt" nzTheme="outline" />
-            <span>Signals + GSAP 动画</span>
-          </div>
-          <div class="info-item">
-            <nz-icon nzType="tool" nzTheme="outline" />
-            <span>实用工具集成</span>
-          </div>
-          <div class="info-item">
-            <nz-icon nzType="experiment" nzTheme="outline" />
-            <span>持续实验更新</span>
-          </div>
-        </div>
-      </section>
-    </div>
+    <main class="home-page">
+      <app-home-hero />
+      <app-home-workspace />
+    </main>
   `,
 })
-export class HomeComponent {
-  navCards: NavCard[] = [
-    {
-      title: '🛠️ 工具箱',
-      description: '实用的开发工具集合，提高效率的小助手',
-      icon: 'tool',
-      route: '/tools',
-      color: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-      items: ['SVG 生成', '颜色转换', '更多工具'],
-    },
-    {
-      title: '☁️ OSS 管理',
-      description: '对象存储服务演示，文件上传与管理',
-      icon: 'cloud-upload',
-      route: '/oss',
-      color: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
-      items: ['文件上传', '列表管理', '批量操作'],
-    },
-    {
-      title: '🧪 实验区',
-      description: 'Angular 19 新特性与技术探索（敬请期待）',
-      icon: 'experiment',
-      route: '/home',
-      color: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
-      items: ['Signals', '组件演示', '性能优化'],
-    },
-  ];
-
-  constructor(private router: Router) {}
-
-  navigateTo(route: string): void {
-    if (route !== '/home') {
-      this.router.navigate([route]);
-    }
-  }
-
-  goToGithub(): void {
-    window.open('https://github.com/ng-study-lab', '_blank');
-  }
-}
+export class HomeComponent {}

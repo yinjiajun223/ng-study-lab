@@ -1,6 +1,7 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, HostListener, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { CloudUploadOutline } from '@ant-design/icons-angular/icons';
 // Ng-Zorro Ant Design Modules
 import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzInputModule } from 'ng-zorro-antd/input';
@@ -8,7 +9,7 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzSliderModule } from 'ng-zorro-antd/slider';
 import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
-import { NzIconModule } from 'ng-zorro-antd/icon';
+import { NzIconModule, provideNzIconsPatch } from 'ng-zorro-antd/icon';
 import { NzFlexModule } from 'ng-zorro-antd/flex';
 import { NzDividerModule } from 'ng-zorro-antd/divider';
 import { NzMessageService } from 'ng-zorro-antd/message';
@@ -121,6 +122,7 @@ import { NzTypographyModule } from 'ng-zorro-antd/typography';
     `,
   ],
   styleUrls: [],
+  providers: [provideNzIconsPatch([CloudUploadOutline])],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SvgGenerateComponent implements OnInit, OnDestroy {
