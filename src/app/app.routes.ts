@@ -8,10 +8,10 @@ export const routes: Routes = [
     component: LayoutComponent,
     children: [
       { path: '', redirectTo: '/home', pathMatch: 'full' },
-      { path: 'home', data: { preload: true }, component: HomeComponent },
+      { path: 'home', data: { breadcrumb: '首页' }, component: HomeComponent },
       {
         path: 'tools',
-        data: { breadcrumb: '工具', preload: false },
+        data: { breadcrumb: '工具' },
         loadChildren: () => import('./views/tools/tools.routes').then((m) => m.TOOLS_ROUTES),
       },
       { path: '**', loadComponent: () => import('./views/errors/not-found.component').then((m) => m.NotFoundComponent) },

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 
 export enum ThemeType {
   dark = 'dark',
@@ -9,9 +9,7 @@ export enum ThemeType {
   providedIn: 'root',
 })
 export class ThemeService {
-  currentTheme = ThemeType.default;
-
-  constructor() {}
+  readonly currentTheme = signal(this.getInitialTheme());
 
   private reverseTheme(theme: string): ThemeType {
     return theme === ThemeType.dark ? ThemeType.default : ThemeType.dark;
@@ -26,6 +24,11 @@ export class ThemeService {
   }
 
   private loadCss(href: string, id: string): Promise<Event> {
+    const existingStyle = document.getElementById(id);
+    if (existingStyle) {
+      return Promise.resolve(new Event('load'));
+    }
+
     return new Promise((resolve, reject) => {
       const style = document.createElement('link');
       style.rel = 'stylesheet';
@@ -38,7 +41,7 @@ export class ThemeService {
   }
 
   public loadTheme(firstLoad = true): Promise<Event> {
-    const theme = this.currentTheme;
+    const theme = this.currentTheme();
     if (firstLoad) {
       document.documentElement.classList.add(theme);
     }
@@ -57,7 +60,18 @@ export class ThemeService {
   }
 
   public toggleTheme(): Promise<Event> {
-    this.currentTheme = this.reverseTheme(this.currentTheme);
+    const theme = this.reverseTheme(this.currentTheme());
+    this.currentTheme.set(theme);
+    localStorage.setItem('ng-study-lab-theme', theme);
     return this.loadTheme(false);
+  }
+
+  private getInitialTheme(): ThemeType {
+    const savedTheme = localStorage.getItem('ng-study-lab-theme');
+    if (savedTheme === ThemeType.dark || savedTheme === ThemeType.default) {
+      return savedTheme;
+    }
+
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? ThemeType.dark : ThemeType.default;
   }
 }

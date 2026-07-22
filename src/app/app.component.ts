@@ -1,16 +1,21 @@
-import { Component, computed, effect, inject } from '@angular/core';
-import { NgIf } from '@angular/common';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SplashService } from './core/splash/splash.service';
 import { SplashScreenComponent } from './core/splash/splash-screen.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, SplashScreenComponent, NgIf],
+  imports: [RouterOutlet, SplashScreenComponent],
   template: `
-    <app-splash-screen *ngIf="showSplash()" (completed)="onSplashDone()"></app-splash-screen>
-    <router-outlet *ngIf="!showSplash()"></router-outlet>
+    @if (showSplash()) {
+      <app-splash-screen />
+    } @else {
+      <router-outlet />
+    }
   `,
+  host: {
+    '[class.no-scroll]': 'showSplash()',
+  },
   styles: [
     `
       :host {
@@ -24,20 +29,5 @@ import { SplashScreenComponent } from './core/splash/splash-screen.component';
   ],
 })
 export class AppComponent {
-  private splash = inject(SplashService);
-  showSplash = computed(() => this.splash.showing());
-
-  constructor() {
-    // 在 splash 存在时禁止滚动
-    effect(() => {
-      const host = (document?.querySelector('app-root') as HTMLElement) || null;
-      if (!host) return;
-      if (this.showSplash()) host.classList.add('no-scroll');
-      else host.classList.remove('no-scroll');
-    });
-  }
-
-  onSplashDone() {
-    // 钩子：可在此触发埋点
-  }
+  protected readonly showSplash = inject(SplashService).showing;
 }

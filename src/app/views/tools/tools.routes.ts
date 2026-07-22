@@ -12,8 +12,8 @@ export const TOOLS_ROUTES: Routes = [
     loadComponent: () => import('./svg-generate.component').then((m) => m.SvgGenerateComponent),
   },
   {
-    path: 'color-translate',
-    data: { breadcrumb: '颜色转换器' },
-    loadComponent: () => import('./color-translate.component').then((m) => m.ColorTranslateComponent),
+    path: 'stream-response',
+    data: { breadcrumb: '流式响应分析器' },
+    loadComponent: () => import('./stream-response/stream-response.component').then((m) => m.StreamResponseComponent),
   },
 ];

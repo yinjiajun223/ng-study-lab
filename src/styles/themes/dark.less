@@ -1,43 +1,59 @@
 @import (multiple) '../../../node_modules/ng-zorro-antd/src/style/themes/dark.less';
 @import './base.less';
 
-@layout-header-background: #111114;
+@layout-header-background: #141311;
 
-@accent-color: #9587f2;
-@accent-border: rgba(149, 135, 242, 0.42);
-@header-bg: rgba(15, 15, 18, 0.9);
-@header-border: #29292f;
-@header-highlight: #1c1c21;
-@action-btn-color: #aaaab4;
-@card-title-color: #f1f1f3;
-@card-desc-color: #9999a4;
-@surface-bg: #17171b;
-@surface-muted: #1e1e24;
-@surface-border: #2a2a31;
-@surface-shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
-@code-panel-bg: #111115;
-@code-panel-text: #d7d7e1;
-@code-line-color: #71717d;
+@accent-color: #ff7048;
+@accent-hover: #ff855f;
+@accent-border: rgba(255, 112, 72, 0.44);
+@header-bg: rgba(20, 19, 17, 0.92);
+@header-border: #39342e;
+@header-highlight: #211f1c;
+@action-btn-color: #b4aca2;
+@card-title-color: #f4efe6;
+@card-desc-color: #aca49b;
+@surface-bg: #1a1917;
+@surface-muted: #23211e;
+@surface-border: #39342e;
+@surface-shadow: 0 16px 42px rgba(0, 0, 0, 0.24);
+@code-panel-bg: #11100f;
+@code-panel-text: #e9e4da;
+@code-line-color: #817a72;
 
 html.dark {
   color-scheme: dark;
+  --accent-color: @accent-color;
+  --accent-hover: @accent-hover;
+  --accent-border: @accent-border;
+  --accent-shadow: rgba(255, 112, 72, 0.3);
+  --accent-focus: rgba(255, 112, 72, 0.15);
+  --accent-surface: rgba(255, 112, 72, 0.09);
+  --accent-row: rgba(255, 112, 72, 0.05);
+  --text-primary: @card-title-color;
+  --text-secondary: @card-desc-color;
+  --text-disabled: rgba(172, 164, 155, 0.5);
+  --surface-bg: @surface-bg;
+  --surface-muted: @surface-muted;
+  --surface-border: @surface-border;
+  --surface-shadow: @surface-shadow;
+  --code-panel-bg: @code-panel-bg;
+  --code-panel-text: @code-panel-text;
 }
 
 ::selection {
   color: #ffffff;
-  background: #6f5ee8;
+  background: @accent-color;
 }
 
 body {
   color: @card-title-color;
-  background: radial-gradient(circle at 50% -20%, rgba(111, 94, 232, 0.14), transparent 34%), #101013;
-  background-attachment: fixed;
+  background: #11100f;
 }
 
 .ant-card {
   background: @surface-bg;
   border-color: @surface-border;
-  border-radius: 16px;
+  border-radius: 12px;
   box-shadow: @surface-shadow;
 }
 
@@ -47,10 +63,10 @@ textarea.ant-input {
   color: @card-title-color;
   background: @surface-muted;
   border-color: @surface-border;
-  border-radius: 9px;
+  border-radius: 7px;
 
   &::placeholder {
-    color: #666671;
+    color: #706961;
   }
 
   &:hover,
@@ -59,7 +75,7 @@ textarea.ant-input {
   }
 
   &:focus {
-    box-shadow: 0 0 0 3px rgba(149, 135, 242, 0.14);
+    box-shadow: 0 0 0 3px rgba(255, 112, 72, 0.15);
   }
 }
 
@@ -68,7 +84,7 @@ textarea.ant-input {
 }
 
 .ant-btn {
-  border-radius: 9px;
+  border-radius: 7px;
   transition:
     border-color 0.2s ease,
     background 0.2s ease,
@@ -87,20 +103,20 @@ textarea.ant-input {
 }
 
 .ant-btn-primary {
-  background: #6f5ee8;
-  border-color: #6f5ee8;
+  background: @accent-color;
+  border-color: @accent-color;
 
   &:hover,
   &:focus {
-    background: #806ff0;
-    border-color: #806ff0;
+    background: @accent-hover;
+    border-color: @accent-hover;
   }
 }
 
 .ant-upload-wrapper .ant-upload-drag {
   background: @surface-muted;
   border-color: @surface-border;
-  border-radius: 14px;
+  border-radius: 10px;
 
   &:hover {
     border-color: @accent-color;
@@ -113,7 +129,7 @@ textarea.ant-input {
   padding: clamp(24px, 4vw, 42px);
   background: @surface-bg;
   border: 1px solid @surface-border;
-  border-radius: 18px;
+  border-radius: 12px;
   box-shadow: @surface-shadow;
   animation: surface-rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
 
@@ -127,9 +143,9 @@ textarea.ant-input {
 }
 
 ::-webkit-scrollbar-track {
-  background: #17171b;
+  background: #171614;
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: #3a3a42;
+  background-color: #3c3732;
 }

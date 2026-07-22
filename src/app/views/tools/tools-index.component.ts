@@ -1,13 +1,13 @@
 import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { BgColorsOutline, FileImageOutline } from '@ant-design/icons-angular/icons';
+import { ApiOutline, FileImageOutline } from '@ant-design/icons-angular/icons';
 import { NzIconModule, provideNzIconsPatch } from 'ng-zorro-antd/icon';
 
 @Component({
   selector: 'app-tools-index',
   standalone: true,
   imports: [RouterModule, NzIconModule],
-  providers: [provideNzIconsPatch([BgColorsOutline, FileImageOutline])],
+  providers: [provideNzIconsPatch([ApiOutline, FileImageOutline])],
   styleUrls: ['./tools-index.component.less'],
   template: `
     <div class="tools-page">
@@ -28,13 +28,13 @@ import { NzIconModule, provideNzIconsPatch } from 'ng-zorro-antd/icon';
           </div>
         </a>
 
-        <a routerLink="/tools/color-translate" class="tool-card">
+        <a routerLink="/tools/stream-response" class="tool-card stream-card">
           <div class="card-meta"><span>02</span><nz-icon nzType="arrow-up" /></div>
-          <div class="tool-icon"><nz-icon nzType="bg-colors" /></div>
+          <div class="tool-icon"><nz-icon nzType="api" /></div>
           <div class="card-copy">
-            <p>Color</p>
-            <h2>Color Converter</h2>
-            <span>快速转换 RGB、HEX、HEXA 等颜色格式。</span>
+            <p>AI Debugging</p>
+            <h2>Stream Inspector</h2>
+            <span>拆解 SSE 事件、合并流式文本并查看耗时与 Token。</span>
           </div>
         </a>
       </div>

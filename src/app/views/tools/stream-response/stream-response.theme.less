@@ -1,0 +1,154 @@
+:host {
+  .stream-page {
+    color: var(--text-primary);
+  }
+
+  .eyebrow,
+  .step-number,
+  .section-heading > span,
+  .panel-heading > span,
+  .content-heading small,
+  .filter-count {
+    color: var(--accent-color);
+  }
+
+  .description,
+  .format-note,
+  .input-actions > span,
+  .summary-grid small,
+  .metadata-strip small,
+  .content-card pre,
+  .event-meta,
+  .empty-state,
+  .empty-result span,
+  .error-panel > p {
+    color: var(--text-secondary);
+  }
+
+  .input-panel,
+  .summary-grid article,
+  .metadata-strip,
+  .content-card,
+  .usage-card,
+  .timeline-list,
+  .json-panel,
+  .error-panel,
+  .empty-result {
+    background: var(--surface-bg);
+    border-color: var(--surface-border);
+    box-shadow: var(--surface-shadow);
+  }
+
+  .stream-input,
+  .timeline-toolbar select,
+  .timeline-toolbar input {
+    color: var(--text-primary);
+    background: var(--surface-muted);
+    border-color: var(--surface-border);
+
+    &::placeholder {
+      color: var(--text-secondary);
+    }
+
+    &:focus {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px var(--accent-focus);
+    }
+  }
+
+  .button,
+  .content-heading button,
+  .view-tabs,
+  .pagination button {
+    color: var(--text-primary);
+    background: var(--surface-bg);
+    border-color: var(--surface-border);
+  }
+
+  .button:hover,
+  .content-heading button:hover,
+  .pagination button:not(:disabled):hover {
+    color: var(--accent-color);
+    border-color: var(--accent-border);
+  }
+
+  .button-primary {
+    color: #fff;
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+
+    &:hover {
+      color: #fff;
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+  }
+
+  .button-quiet {
+    color: var(--text-secondary);
+    background: transparent;
+  }
+
+  .summary-grid article::after,
+  .status-dot,
+  .format-note span {
+    background: var(--accent-color);
+  }
+
+  .summary-grid article.has-error {
+    border-color: rgba(209, 67, 67, 0.45);
+
+    &::after {
+      background: #d14343;
+    }
+  }
+
+  .metadata-strip code,
+  .type-badge,
+  .view-tabs button.active {
+    color: var(--accent-color);
+    background: var(--accent-surface);
+  }
+
+  .view-tabs button.active {
+    box-shadow: 0 5px 14px var(--accent-focus);
+  }
+
+  .content-card pre,
+  .json-panel > pre,
+  .event-row details pre,
+  .error-panel details pre {
+    color: var(--code-panel-text);
+    background: var(--code-panel-bg);
+  }
+
+  .content-card,
+  .event-row,
+  .usage-card > div + div,
+  .error-panel details {
+    border-color: var(--surface-border);
+  }
+
+  .reasoning-card .status-dot {
+    background: var(--text-secondary);
+  }
+
+  .event-row.is-final {
+    background: var(--accent-row);
+  }
+
+  .event-index,
+  .last-badge {
+    color: var(--accent-color);
+  }
+
+  .type-badge,
+  .last-badge {
+    border-color: var(--accent-border);
+  }
+
+  .pagination button:disabled {
+    color: var(--text-disabled);
+    background: var(--surface-muted);
+  }
+}

@@ -70,8 +70,8 @@ class HomeHeroComponent {}
           <div class="feature-icon"><nz-icon nzType="tool" /></div>
           <div class="feature-copy">
             <h3>日常开发工具</h3>
-            <p>SVG 编辑、颜色格式转换，以及持续补充的小型效率工具。</p>
-            <div class="feature-tags"><span>SVG</span><span>Color</span><span>Utility</span></div>
+            <p>分析 AI 流式响应、合并 SSE 文本，以及编辑与预览 SVG。</p>
+            <div class="feature-tags"><span>SSE</span><span>SVG</span><span>Debug</span></div>
           </div>
         </a>
 

@@ -1,10 +1,9 @@
 ﻿import { Component } from '@angular/core';
 import { NzIconModule } from 'ng-zorro-antd/icon';
-import { NzButtonModule } from 'ng-zorro-antd/button';
-import { CommonModule } from '@angular/common';
-import { Router, RouterModule, NavigationEnd } from '@angular/router';
+import { DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink, RouterLinkActive, RouterOutlet, NavigationEnd } from '@angular/router';
 import { ThemeService } from '../core/base/theme.serve';
-import { trigger, style, animate, transition } from '@angular/animations';
 import { ProcessBarComponent } from './process-bar.component';
 import { filter } from 'rxjs/operators';
 
@@ -24,60 +23,59 @@ import { filter } from 'rxjs/operators';
             <a routerLink="/tools" routerLinkActive="active">工具</a>
           </nav>
           <div class="header-actions">
-            <button nz-button nzType="text" class="action-btn" (click)="themeService.toggleTheme()" aria-label="切换主题" title="切换主题">
-              <nz-icon [nzType]="themeService.currentTheme === 'default' ? 'sun' : 'moon'" nzTheme="outline" />
+            <button type="button" class="action-btn" (click)="themeService.toggleTheme()" aria-label="切换主题" title="切换主题">
+              <nz-icon [nzType]="themeService.currentTheme() === 'default' ? 'sun' : 'moon'" nzTheme="outline" />
             </button>
-            <button nz-button nzType="text" class="action-btn" (click)="goToGithub()" aria-label="访问 GitHub" title="访问 GitHub">
+            <button type="button" class="action-btn" (click)="goToGithub()" aria-label="访问 GitHub" title="访问 GitHub">
               <nz-icon nzType="github" nzTheme="outline" />
             </button>
           </div>
         </div>
       </header>
       <app-process-bar></app-process-bar>
-      <div class="breadcrumb-container" *ngIf="!isHomePage" [@slideDown]>
-        <div class="breadcrumb-inner">
-          <button nz-button nzType="text" class="back-btn" (click)="goHome()"><nz-icon nzType="arrow-left" /><span>返回首页</span></button>
-          <div class="breadcrumb-path">
-            <span>NgStudyLab</span>
-            <nz-icon nzType="right" class="separator" />
-            <span class="crumb-item current">{{ currentPageTitle }}</span>
+      @if (!isHomePage) {
+        <div class="breadcrumb-container">
+          <div class="breadcrumb-inner">
+            <button type="button" class="back-btn" (click)="goHome()"><nz-icon nzType="arrow-left" /><span>返回首页</span></button>
+            <div class="breadcrumb-path">
+              <span>NgStudyLab</span>
+              <nz-icon nzType="right" class="separator" />
+              <span class="crumb-item current">{{ currentPageTitle }}</span>
+            </div>
           </div>
         </div>
-      </div>
+      }
       <main class="main-container" [class.is-home]="isHomePage"><router-outlet /></main>
-      <footer class="minimal-footer" *ngIf="!isHomePage">
-        <div class="footer-inner">
-          <span>© {{ year }} NgStudyLab</span><span>Built with Angular 19</span>
-        </div>
-      </footer>
+      @if (!isHomePage) {
+        <footer class="minimal-footer">
+          <div class="footer-inner">
+            <span>© {{ year }} NgStudyLab</span><span>Built with Angular 19</span>
+          </div>
+        </footer>
+      }
     </div>
   `,
   styleUrls: ['./layout.component.less'],
-  imports: [CommonModule, NzIconModule, NzButtonModule, RouterModule, ProcessBarComponent],
-  animations: [
-    trigger('slideDown', [
-      transition(':enter', [
-        style({ opacity: 0, transform: 'translateY(-10px)' }),
-        animate('0.3s ease-out', style({ opacity: 1, transform: 'translateY(0)' })),
-      ]),
-    ]),
-  ],
+  imports: [NzIconModule, RouterLink, RouterLinkActive, RouterOutlet, ProcessBarComponent],
 })
 export class LayoutComponent {
   year = new Date().getFullYear();
   isHomePage = true;
   currentPageTitle = '';
-  private routeTitles: Record<string, string> = {
-    '/tools': '工具',
-    '/tools/svg-generate': 'SVG生成器',
-    '/tools/color-translate': '颜色转换器',
-  };
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor(
     public themeService: ThemeService,
     private router: Router,
+    private activatedRoute: ActivatedRoute,
   ) {
     this.updatePageState();
-    this.router.events.pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd)).subscribe(() => this.updatePageState());
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => this.updatePageState());
   }
   goHome(): void {
     this.router.navigate(['/home']);
@@ -88,6 +86,18 @@ export class LayoutComponent {
   private updatePageState(): void {
     const url = this.router.url;
     this.isHomePage = url === '/' || url === '/home';
-    this.currentPageTitle = this.routeTitles[url] || '页面';
+    this.currentPageTitle = this.getCurrentPageTitle();
+  }
+
+  private getCurrentPageTitle(): string {
+    let currentRoute = this.activatedRoute.firstChild;
+    let title = '';
+
+    while (currentRoute) {
+      title = currentRoute.snapshot.data['breadcrumb'] ?? title;
+      currentRoute = currentRoute.firstChild;
+    }
+
+    return title || '页面';
   }
 }

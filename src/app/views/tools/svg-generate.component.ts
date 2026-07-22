@@ -1,21 +1,19 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, HostListener, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, HostListener, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CloudUploadOutline } from '@ant-design/icons-angular/icons';
 // Ng-Zorro Ant Design Modules
-import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzSliderModule } from 'ng-zorro-antd/slider';
-import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
 import { NzIconModule, provideNzIconsPatch } from 'ng-zorro-antd/icon';
 import { NzFlexModule } from 'ng-zorro-antd/flex';
 import { NzDividerModule } from 'ng-zorro-antd/divider';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzUploadModule } from 'ng-zorro-antd/upload';
-import { SafeHtmlPipe } from './pipe/safe-html.pipe';
 import { NzTypographyModule } from 'ng-zorro-antd/typography';
+import { copyTextToClipboard } from '@share/utils';
 
 @Component({
   selector: 'y-svg-generate',
@@ -23,18 +21,14 @@ import { NzTypographyModule } from 'ng-zorro-antd/typography';
   imports: [
     CommonModule,
     FormsModule,
-    NzCardModule,
     NzInputModule,
     NzButtonModule,
     NzFormModule,
     NzSliderModule,
-    NzToolTipModule,
     NzIconModule,
     NzFlexModule,
     NzDividerModule,
     NzUploadModule,
-    SafeHtmlPipe,
-    NzFlexModule,
     NzTypographyModule,
   ],
   template: `
@@ -105,7 +99,7 @@ import { NzTypographyModule } from 'ng-zorro-antd/typography';
               class="svg-preview-container border border-gray-300 p-4 min-h-[200px] overflow-auto flex justify-center items-center bg-gray-100 relative"
               style="transform-origin: top left; transition: transform 0.1s ease-out;"
             >
-              <div class="svg-content block" [style.transform]="'scale(' + zoomLevel / 100 + ')'" [innerHTML]="displaySvgCode | safeHtml"></div>
+              <div class="svg-content block" [style.transform]="'scale(' + zoomLevel / 100 + ')'" [innerHTML]="displaySvgCode"></div>
             </div>
           </nz-form-control>
         </nz-form-item>
@@ -121,11 +115,10 @@ import { NzTypographyModule } from 'ng-zorro-antd/typography';
       }
     `,
   ],
-  styleUrls: [],
   providers: [provideNzIconsPatch([CloudUploadOutline])],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SvgGenerateComponent implements OnInit, OnDestroy {
+export class SvgGenerateComponent implements OnInit {
   svgCode = '';
   displaySvgCode = '';
   zoomLevel = 100;
@@ -153,10 +146,6 @@ export class SvgGenerateComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.svgCode = `<svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="40" fill="skyblue"/></svg>`;
     this.updateSvg();
-  }
-
-  ngOnDestroy() {
-    // 清理工作
   }
 
   // 监听全局粘贴事件
@@ -255,40 +244,17 @@ export class SvgGenerateComponent implements OnInit, OnDestroy {
   }
 
   async copySvgCode(): Promise<void> {
-    try {
-      if (this.svgCode.trim() === '') {
-        this.message.warning('没有 SVG 代码可供复制。');
-        return;
-      }
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(this.svgCode);
-        this.message.success('SVG 代码已复制到剪贴板！');
-      } else {
-        this.fallbackCopyToClipboard(this.svgCode);
-      }
-    } catch (err) {
-      console.error('Failed to copy using Clipboard API:', err);
-      this.fallbackCopyToClipboard(this.svgCode);
+    if (this.svgCode.trim() === '') {
+      this.message.warning('没有 SVG 代码可供复制。');
+      return;
     }
-  }
 
-  private fallbackCopyToClipboard(text: string): void {
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    textarea.style.position = 'fixed';
-    textarea.style.opacity = '0';
-    document.body.appendChild(textarea);
-    textarea.focus();
-    textarea.select();
     try {
-      document.execCommand('copy');
+      await copyTextToClipboard(this.svgCode);
       this.message.success('SVG 代码已复制到剪贴板！');
     } catch (err) {
       this.message.error('复制失败，请手动复制或浏览器不支持。');
-      console.error('Fallback copy failed:', err);
-    } finally {
-      document.body.removeChild(textarea);
+      console.error('Copy failed:', err);
     }
   }
 }

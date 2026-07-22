@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, RouteConfigLoadEnd, RouteConfigLoadStart, Router } from '@angular/router';
 @Component({
   selector: 'app-process-bar',
@@ -36,9 +37,10 @@ export class ProcessBarComponent {
 
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
 
   constructor() {
-    this.router.events.subscribe((evt) => {
+    this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((evt) => {
       // 表示在惰性加载某个路由配置前触发的事件。
       if (!this.isFetching && evt instanceof RouteConfigLoadStart) {
         this.isFetching = true;

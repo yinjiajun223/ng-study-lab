@@ -1,16 +1,4 @@
-import {
-  Component,
-  EventEmitter,
-  Output,
-  ChangeDetectionStrategy,
-  ElementRef,
-  inject,
-  signal,
-  Input,
-  AfterViewInit,
-  OnChanges,
-  SimpleChanges,
-} from '@angular/core';
+import { Component, ChangeDetectionStrategy, ElementRef, inject, signal, Input, AfterViewInit, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SplashService } from './splash.service';
 
@@ -38,7 +26,6 @@ import { SplashService } from './splash.service';
   styleUrls: ['./splash-screen.component.less'],
 })
 export class SplashScreenComponent implements AfterViewInit, OnChanges {
-  @Output() completed = new EventEmitter<void>();
   @Input() loaderLines: string[] = ['Angular,', 'Study', '&Tools'];
   @Input() heroTitle = 'Welcome to Angular Study Lab';
   /** 自定义渐变颜色数组 (会首尾相接) */
@@ -49,8 +36,6 @@ export class SplashScreenComponent implements AfterViewInit, OnChanges {
   private service = inject(SplashService);
   fading = signal(false);
   loaderDone = signal(false);
-
-  constructor() {}
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['gradientColors']) this.applyGradient();
@@ -65,7 +50,6 @@ export class SplashScreenComponent implements AfterViewInit, OnChanges {
     if (this.fading()) return;
     this.fading.set(true);
     this.service.markCompleted();
-    setTimeout(() => this.completed.emit(), 380);
   }
 
   private async runIntro() {
