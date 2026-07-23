@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { NzMessageService } from 'ng-zorro-antd/message';
 import { copyTextToClipboard } from '@share/utils';
+import { FullscreenExitOutline, FullscreenOutline } from '@ant-design/icons-angular/icons';
+import { NzIconModule, provideNzIconsPatch } from 'ng-zorro-antd/icon';
+import { NzMessageService } from 'ng-zorro-antd/message';
 import { parseStreamResponse, StreamEvent, StreamParseError } from './stream-response.parser';
 
 type ResultView = 'merged' | 'timeline' | 'json';
@@ -26,6 +28,8 @@ data:{"type":"AGENT_RESULT","message":{"id":"3f5942af-a389-4acf-8c72-b6d67d53346
 @Component({
   selector: 'app-stream-response',
   standalone: true,
+  imports: [NzIconModule],
+  providers: [provideNzIconsPatch([FullscreenOutline, FullscreenExitOutline])],
   template: `
     <main class="stream-page">
       <header class="page-header">
@@ -214,13 +218,26 @@ data:{"type":"AGENT_RESULT","message":{"id":"3f5942af-a389-4acf-8c72-b6d67d53346
             }
 
             @if (activeView() === 'json') {
-              <article class="json-panel">
+              <article #jsonPanel class="json-panel" (fullscreenchange)="syncJsonFullscreen(jsonPanel)">
                 <div class="content-heading">
                   <div>
                     <h3>格式化事件数组</h3>
                     <small>{{ events().length }} 个对象</small>
                   </div>
-                  <button type="button" (click)="copy(formattedJson(), '格式化 JSON')">复制 JSON</button>
+                  <div class="json-actions">
+                    <button type="button" (click)="copy(formattedJson(), '格式化 JSON')">复制 JSON</button>
+                    <button
+                      class="fullscreen-button"
+                      type="button"
+                      [attr.aria-label]="isJsonFullscreen() ? '退出 JSON 全屏' : '全屏查看 JSON'"
+                      [attr.title]="isJsonFullscreen() ? '退出全屏' : '全屏查看'"
+                      [attr.aria-pressed]="isJsonFullscreen()"
+                      (click)="toggleJsonFullscreen(jsonPanel)"
+                    >
+                      <nz-icon [nzType]="isJsonFullscreen() ? 'fullscreen-exit' : 'fullscreen'" />
+                      <span>{{ isJsonFullscreen() ? '退出全屏' : '全屏' }}</span>
+                    </button>
+                  </div>
                 </div>
                 <pre>{{ formattedJson() }}</pre>
               </article>
@@ -263,6 +280,7 @@ export class StreamResponseComponent {
   readonly selectedType = signal('ALL');
   readonly searchTerm = signal('');
   readonly currentPage = signal(1);
+  readonly isJsonFullscreen = signal(false);
 
   readonly inputStats = computed(() => {
     const input = this.rawInput();
@@ -412,6 +430,27 @@ export class StreamResponseComponent {
     } catch {
       this.message.error('复制失败，请检查浏览器权限');
     }
+  }
+
+  async toggleJsonFullscreen(panel: HTMLElement): Promise<void> {
+    if (!document.fullscreenEnabled) {
+      this.message.warning('当前浏览器不支持全屏显示');
+      return;
+    }
+
+    try {
+      if (document.fullscreenElement === panel) {
+        await document.exitFullscreen();
+      } else {
+        await panel.requestFullscreen();
+      }
+    } catch {
+      this.message.error('无法进入全屏，请检查浏览器权限');
+    }
+  }
+
+  syncJsonFullscreen(panel: HTMLElement): void {
+    this.isJsonFullscreen.set(document.fullscreenElement === panel);
   }
 
   prettyEvent(event: StreamEvent): string {

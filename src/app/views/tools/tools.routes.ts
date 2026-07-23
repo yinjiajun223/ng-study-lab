@@ -31,4 +31,9 @@ export const TOOLS_ROUTES: Routes = [
     data: { breadcrumb: '编码解码工作台' },
     loadComponent: () => import('./codec-workbench/codec-workbench.component').then((m) => m.CodecWorkbenchComponent),
   },
+  {
+    path: 'markdown-preview',
+    data: { breadcrumb: 'Markdown 实时预览' },
+    loadComponent: () => import('./markdown-preview/markdown-preview.component').then((m) => m.MarkdownPreviewComponent),
+  },
 ];
