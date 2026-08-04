@@ -3,17 +3,9 @@ import { copyTextToClipboard } from '@share/utils';
 import { FullscreenExitOutline, FullscreenOutline } from '@ant-design/icons-angular/icons';
 import { NzIconModule, provideNzIconsPatch } from 'ng-zorro-antd/icon';
 import { NzMessageService } from 'ng-zorro-antd/message';
-import { parseStreamResponse, StreamEvent, StreamParseError } from './stream-response.parser';
+import { parseStreamResponse, StreamEvent, StreamParseError, StreamTokenUsage, summarizeStreamAnswer } from './stream-response.parser';
 
 type ResultView = 'merged' | 'timeline' | 'json';
-
-interface TokenUsage {
-  promptTokens?: number;
-  completionTokens?: number;
-  totalTokens?: number;
-  cachedTokens?: number;
-  answerWordCount?: number;
-}
 
 const PAGE_SIZE = 50;
 
@@ -108,6 +100,11 @@ data:{"type":"AGENT_RESULT","message":{"id":"3f5942af-a389-4acf-8c72-b6d67d53346
                   ><small>Request ID</small><code>{{ requestId() }}</code></span
                 >
               }
+              @if (runId()) {
+                <span
+                  ><small>Run ID</small><code>{{ runId() }}</code></span
+                >
+              }
               @if (tokenUsage(); as usage) {
                 <span class="usage"
                   ><small>Token usage</small>{{ formatNumber(usage.totalTokens) }} total · {{ formatNumber(usage.cachedTokens) }} cached</span
@@ -157,7 +154,7 @@ data:{"type":"AGENT_RESULT","message":{"id":"3f5942af-a389-4acf-8c72-b6d67d53346
                       <span>Cached</span><strong>{{ formatNumber(usage.cachedTokens) }}</strong>
                     </div>
                     <div>
-                      <span>Answer chars</span><strong>{{ formatNumber(usage.answerWordCount) }}</strong>
+                      <span>Answer chars</span><strong>{{ formatNumber(usage.answerWordCount ?? finalText().length) }}</strong>
                     </div>
                   </article>
                 }
@@ -290,34 +287,18 @@ export class StreamResponseComponent {
 
   readonly eventTypes = computed(() => [...new Set(this.events().map((event) => event.type))]);
   readonly typeSummary = computed(() => this.eventTypes().slice(0, 3).join(' · ') || '暂无类型');
-  readonly reasoningEvents = computed(() => this.events().filter((event) => event.type === 'REASONING' && event.text));
-  readonly reasoningText = computed(() =>
-    this.reasoningEvents()
-      .map((event) => event.text)
-      .join(''),
-  );
-  readonly finalEvent = computed(() => {
-    const events = this.events();
-    return (
-      [...events].reverse().find((event) => event.type === 'AGENT_RESULT' && event.text) ??
-      [...events].reverse().find((event) => event.isLast && event.text)
-    );
-  });
-  readonly finalText = computed(() => this.finalEvent()?.text ?? this.reasoningText());
-  readonly messageId = computed(() => this.finalEvent()?.messageId ?? this.events().find((event) => event.messageId)?.messageId);
-  readonly agentName = computed(() => this.finalEvent()?.name ?? this.events().find((event) => event.name)?.name);
+  readonly answerSummary = computed(() => summarizeStreamAnswer(this.events()));
+  readonly reasoningEvents = computed(() => this.answerSummary().deltaEvents);
+  readonly reasoningText = computed(() => this.answerSummary().deltaText);
+  readonly finalEvent = computed(() => this.answerSummary().finalEvent);
+  readonly finalText = computed(() => this.answerSummary().finalText);
+  readonly messageId = computed(() => this.answerSummary().messageId);
+  readonly runId = computed(() => this.answerSummary().runId);
+  readonly agentName = computed(() => [...this.answerSummary().events].reverse().find((event) => event.name)?.name);
   readonly requestId = computed(() => this.readString(this.finalEvent()?.metadata, 'requestId'));
-  readonly tokenUsage = computed<TokenUsage | undefined>(() => {
-    const usage = this.readRecord(this.finalEvent()?.metadata, 'usage');
-    if (!usage) return undefined;
-
-    return {
-      promptTokens: this.readNumber(usage, 'promptTokens'),
-      completionTokens: this.readNumber(usage, 'completionTokens'),
-      totalTokens: this.readNumber(usage, 'totalTokens'),
-      cachedTokens: this.readNumber(usage, 'cachedTokens'),
-      answerWordCount: this.readNumber(usage, 'answerWordCount'),
-    };
+  readonly tokenUsage = computed<StreamTokenUsage | undefined>(() => {
+    const runId = this.runId();
+    return [...this.events()].reverse().find((event) => event.usage && (!runId || event.runId === runId))?.usage;
   });
   readonly durationMs = computed(() => {
     const timestamps = this.events()
@@ -484,18 +465,8 @@ export class StreamResponseComponent {
     return `${(value / 1000).toFixed(value < 10_000 ? 2 : 1)} s`;
   }
 
-  private readRecord(source: Record<string, unknown> | undefined, key: string): Record<string, unknown> | undefined {
-    const value = source?.[key];
-    return typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : undefined;
-  }
-
   private readString(source: Record<string, unknown> | undefined, key: string): string | undefined {
     const value = source?.[key];
     return typeof value === 'string' ? value : undefined;
-  }
-
-  private readNumber(source: Record<string, unknown>, key: string): number | undefined {
-    const value = source[key];
-    return typeof value === 'number' ? value : undefined;
   }
 }
