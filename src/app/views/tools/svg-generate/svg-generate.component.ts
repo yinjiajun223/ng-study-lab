@@ -1,12 +1,13 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, HostListener, OnDestroy, inject, signal } from '@angular/core';
 import { NzMessageService } from 'ng-zorro-antd/message';
-import { copyTextToClipboard } from '@share/utils';
+import { ClipboardService } from '@share/services/clipboard.service';
+
+const DEFAULT_SVG = `<svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="40" fill="skyblue"/></svg>`;
+const MAX_FILE_SIZE = 1024 * 1024;
+const MAX_PREVIEW_SIZE = 320;
 
 @Component({
-  selector: 'y-svg-generate',
-  standalone: true,
-  imports: [FormsModule],
+  selector: 'app-svg-generate',
   template: `
     <main class="svg-page">
       <header class="page-header">
@@ -24,7 +25,7 @@ import { copyTextToClipboard } from '@share/utils';
             <span class="step-number">01</span>
             <h2>编辑与预览</h2>
           </div>
-          <span>{{ svgCode.length }} 字符 · {{ zoomLevel }}%</span>
+          <span>{{ svgCode().length }} 字符 · {{ zoomLevel() }}%</span>
         </div>
 
         <div class="workspace-grid">
@@ -47,7 +48,8 @@ import { copyTextToClipboard } from '@share/utils';
             <textarea
               id="svg-code"
               class="svg-input"
-              [(ngModel)]="svgCode"
+              [value]="svgCode()"
+              (input)="updateCode($event)"
               spellcheck="false"
               placeholder="请粘贴完整的 <svg>...</svg> 代码"
               aria-label="SVG 代码"
@@ -55,7 +57,9 @@ import { copyTextToClipboard } from '@share/utils';
 
             <div class="input-actions">
               <button class="button button-primary" type="button" (click)="updateSvg()">更新预览</button>
-              <button class="button" type="button" (click)="copySvgCode()">复制代码</button>
+              <button class="button" type="button" (click)="clipboard.copy(svgCode(), 'SVG 代码', { emptyHint: '没有 SVG 代码可供复制' })">
+                复制代码
+              </button>
               <button class="button button-quiet" type="button" (click)="clearSvg()">清空</button>
             </div>
           </section>
@@ -63,20 +67,20 @@ import { copyTextToClipboard } from '@share/utils';
           <section class="preview-column" aria-labelledby="svg-preview-title">
             <div class="field-heading preview-heading">
               <div>
-                <span class="status-dot" [class.is-idle]="!displaySvgCode"></span>
+                <span class="status-dot" [class.is-idle]="!displaySvgCode()"></span>
                 <h3 id="svg-preview-title">SVG 预览</h3>
               </div>
-              <span>{{ displaySvgCode ? '已渲染' : '等待代码' }}</span>
+              <span>{{ displaySvgCode() ? '已渲染' : '等待代码' }}</span>
             </div>
 
-            <div class="preview-stage" [class.is-empty]="!previewUrl">
-              @if (previewUrl) {
+            <div class="preview-stage" [class.is-empty]="!previewUrl()">
+              @if (previewUrl(); as url) {
                 <img
                   class="svg-content"
-                  [src]="previewUrl"
-                  [attr.width]="previewWidth"
-                  [attr.height]="previewHeight"
-                  [style.transform]="'scale(' + zoomLevel / 100 + ')'"
+                  [src]="url"
+                  [attr.width]="previewWidth()"
+                  [attr.height]="previewHeight()"
+                  [style.transform]="'scale(' + zoomLevel() / 100 + ')'"
                   alt="SVG 预览"
                 />
               } @else {
@@ -91,9 +95,9 @@ import { copyTextToClipboard } from '@share/utils';
             <div class="zoom-control">
               <div class="zoom-heading">
                 <label for="svg-zoom">缩放级别</label>
-                <output for="svg-zoom">{{ zoomLevel }}%</output>
+                <output for="svg-zoom">{{ zoomLevel() }}%</output>
               </div>
-              <input id="svg-zoom" type="range" [(ngModel)]="zoomLevel" min="10" max="200" step="10" />
+              <input id="svg-zoom" type="range" [value]="zoomLevel()" (input)="updateZoom($event)" min="10" max="200" step="10" />
               <div class="zoom-marks" aria-hidden="true"><span>10%</span><span>100%</span><span>200%</span></div>
             </div>
           </section>
@@ -106,22 +110,20 @@ import { copyTextToClipboard } from '@share/utils';
   styleUrls: ['./svg-generate.component.theme.less', './svg-generate.component.less'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SvgGenerateComponent implements OnInit, OnDestroy {
-  svgCode = '';
-  displaySvgCode = '';
-  previewUrl = '';
-  previewWidth = 320;
-  previewHeight = 180;
-  zoomLevel = 100;
+export class SvgGenerateComponent implements OnDestroy {
+  readonly svgCode = signal('');
+  readonly displaySvgCode = signal('');
+  readonly previewUrl = signal('');
+  readonly previewWidth = signal(320);
+  readonly previewHeight = signal(180);
+  readonly zoomLevel = signal(100);
+  readonly clipboard = inject(ClipboardService);
 
-  constructor(
-    private readonly message: NzMessageService,
-    private readonly cdr: ChangeDetectorRef,
-  ) {}
+  private readonly message = inject(NzMessageService);
 
-  ngOnInit(): void {
-    this.svgCode = `<svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="40" fill="skyblue"/></svg>`;
-    this.renderSvg(this.svgCode);
+  constructor() {
+    this.svgCode.set(DEFAULT_SVG);
+    this.renderSvg(DEFAULT_SVG);
   }
 
   ngOnDestroy(): void {
@@ -146,10 +148,9 @@ export class SvgGenerateComponent implements OnInit, OnDestroy {
       if (item.type === 'text/plain') {
         item.getAsString((text) => {
           if (!this.isSvgMarkup(text)) return;
-          this.svgCode = text;
+          this.svgCode.set(text);
           this.renderSvg(text);
           this.message.success('已从剪贴板载入 SVG 代码');
-          this.cdr.markForCheck();
         });
       }
     }
@@ -178,53 +179,44 @@ export class SvgGenerateComponent implements OnInit, OnDestroy {
     this.readSvgFile(file);
   }
 
+  updateCode(event: Event): void {
+    this.svgCode.set((event.target as HTMLTextAreaElement).value);
+  }
+
+  updateZoom(event: Event): void {
+    this.zoomLevel.set(Number((event.target as HTMLInputElement).value));
+  }
+
   clearSvg(): void {
-    this.svgCode = '';
-    this.displaySvgCode = '';
+    this.svgCode.set('');
+    this.displaySvgCode.set('');
     this.clearPreviewUrl();
-    this.zoomLevel = 100;
+    this.zoomLevel.set(100);
     this.message.info('已清空 SVG 代码');
-    this.cdr.markForCheck();
   }
 
   updateSvg(): void {
-    if (!this.svgCode.trim()) {
-      this.displaySvgCode = '';
+    const code = this.svgCode();
+    if (!code.trim()) {
+      this.displaySvgCode.set('');
       this.clearPreviewUrl();
       this.message.warning('请输入 SVG 代码');
-      this.cdr.markForCheck();
       return;
     }
 
-    if (!this.isSvgMarkup(this.svgCode)) {
-      this.displaySvgCode = '';
+    if (!this.isSvgMarkup(code)) {
+      this.displaySvgCode.set('');
       this.clearPreviewUrl();
       this.message.error('输入内容不是完整的 SVG 格式');
-      this.cdr.markForCheck();
       return;
     }
 
-    this.renderSvg(this.svgCode);
+    this.renderSvg(code);
     this.message.success('SVG 预览已更新');
-    this.cdr.markForCheck();
-  }
-
-  async copySvgCode(): Promise<void> {
-    if (!this.svgCode.trim()) {
-      this.message.warning('没有 SVG 代码可供复制');
-      return;
-    }
-
-    try {
-      await copyTextToClipboard(this.svgCode);
-      this.message.success('SVG 代码已复制');
-    } catch {
-      this.message.error('复制失败，请检查浏览器权限');
-    }
   }
 
   private readSvgFile(file: File): void {
-    if (file.size > 1024 * 1024) {
+    if (file.size > MAX_FILE_SIZE) {
       this.message.error('文件过大，请选择 1MB 以内的 SVG 文件');
       return;
     }
@@ -239,11 +231,10 @@ export class SvgGenerateComponent implements OnInit, OnDestroy {
         return;
       }
 
-      this.svgCode = content;
+      this.svgCode.set(content);
       this.renderSvg(content);
-      this.zoomLevel = 100;
+      this.zoomLevel.set(100);
       this.message.success(`已载入 ${file.name}`);
-      this.cdr.markForCheck();
     };
     reader.onerror = () => this.message.error('读取文件失败，请重试');
   }
@@ -253,20 +244,20 @@ export class SvgGenerateComponent implements OnInit, OnDestroy {
   }
 
   private isSvgMarkup(content: string): boolean {
-    const document = new DOMParser().parseFromString(content.trim(), 'image/svg+xml');
-    return document.documentElement.localName.toLowerCase() === 'svg' && !document.querySelector('parsererror');
+    const doc = new DOMParser().parseFromString(content.trim(), 'image/svg+xml');
+    return doc.documentElement.localName.toLowerCase() === 'svg' && !doc.querySelector('parsererror');
   }
 
   private renderSvg(content: string): void {
     this.clearPreviewUrl();
     this.updatePreviewDimensions(content);
-    this.displaySvgCode = content;
-    this.previewUrl = URL.createObjectURL(new Blob([content], { type: 'image/svg+xml' }));
+    this.displaySvgCode.set(content);
+    this.previewUrl.set(URL.createObjectURL(new Blob([content], { type: 'image/svg+xml' })));
   }
 
   private updatePreviewDimensions(content: string): void {
-    const document = new DOMParser().parseFromString(content, 'image/svg+xml');
-    const svg = document.documentElement;
+    const doc = new DOMParser().parseFromString(content, 'image/svg+xml');
+    const svg = doc.documentElement;
     const viewBox = svg
       .getAttribute('viewBox')
       ?.trim()
@@ -276,20 +267,20 @@ export class SvgGenerateComponent implements OnInit, OnDestroy {
     const sourceHeight = viewBox?.length === 4 ? Math.abs(viewBox[3]) : Number.parseFloat(svg.getAttribute('height') ?? '');
     const width = Number.isFinite(sourceWidth) && sourceWidth > 0 ? sourceWidth : 300;
     const height = Number.isFinite(sourceHeight) && sourceHeight > 0 ? sourceHeight : 150;
-    const maxSize = 320;
 
     if (width >= height) {
-      this.previewWidth = maxSize;
-      this.previewHeight = Math.max(1, Math.round((maxSize * height) / width));
+      this.previewWidth.set(MAX_PREVIEW_SIZE);
+      this.previewHeight.set(Math.max(1, Math.round((MAX_PREVIEW_SIZE * height) / width)));
       return;
     }
 
-    this.previewHeight = maxSize;
-    this.previewWidth = Math.max(1, Math.round((maxSize * width) / height));
+    this.previewHeight.set(MAX_PREVIEW_SIZE);
+    this.previewWidth.set(Math.max(1, Math.round((MAX_PREVIEW_SIZE * width) / height)));
   }
 
   private clearPreviewUrl(): void {
-    if (this.previewUrl) URL.revokeObjectURL(this.previewUrl);
-    this.previewUrl = '';
+    const url = this.previewUrl();
+    if (url) URL.revokeObjectURL(url);
+    this.previewUrl.set('');
   }
 }

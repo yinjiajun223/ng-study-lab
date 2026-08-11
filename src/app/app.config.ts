@@ -22,7 +22,7 @@ import {
 import { provideNzIcons } from 'ng-zorro-antd/icon';
 import { provideNzI18n, zh_CN } from 'ng-zorro-antd/i18n';
 import { routes } from './app.routes';
-import { ThemeService } from './core/base/theme.serve';
+import { ThemeService } from './core/base/theme.service';
 
 registerLocaleData(zh);
 

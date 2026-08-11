@@ -3,7 +3,6 @@ import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-home',
-  standalone: true,
   styleUrls: ['./home.component.less', './home-hero.component.less'],
   template: `
     <main class="home-page">

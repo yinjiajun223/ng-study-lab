@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { NzMessageService } from 'ng-zorro-antd/message';
-import { copyTextToClipboard } from '@share/utils';
+import { ClipboardService } from '@share/services/clipboard.service';
 
 type TimestampUnit = 'auto' | 'seconds' | 'milliseconds';
 
@@ -17,7 +17,6 @@ interface TimezoneOption {
 
 @Component({
   selector: 'app-timestamp-converter',
-  standalone: true,
   template: `
     <main class="tool-page">
       <header class="page-header">
@@ -109,7 +108,7 @@ interface TimezoneOption {
                 <div>
                   <dt>{{ row.label }}</dt>
                   <dd>{{ row.value }}</dd>
-                  <button class="copy-button" type="button" (click)="copy(row.value, row.label)">复制</button>
+                  <button class="copy-button" type="button" (click)="clipboard.copy(row.value, row.label)">复制</button>
                 </div>
               }
             </dl>
@@ -127,6 +126,7 @@ export class TimestampConverterComponent {
   readonly timezone = signal('Asia/Shanghai');
   readonly result = signal<TimestampResult | null>(null);
   readonly error = signal('');
+  readonly clipboard = inject(ClipboardService);
 
   readonly timezones: TimezoneOption[] = [
     { value: 'Asia/Shanghai', label: '中国标准时间 · Asia/Shanghai' },
@@ -220,15 +220,6 @@ export class TimestampConverterComponent {
     this.input.set('');
     this.result.set(null);
     this.error.set('');
-  }
-
-  async copy(value: string, label: string): Promise<void> {
-    try {
-      await copyTextToClipboard(value);
-      this.message.success(`${label} 已复制`);
-    } catch {
-      this.message.error('复制失败，请检查浏览器权限');
-    }
   }
 
   private parseMilliseconds(raw: string): number {
