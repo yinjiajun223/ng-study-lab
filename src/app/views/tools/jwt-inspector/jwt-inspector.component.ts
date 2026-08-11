@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { NzMessageService } from 'ng-zorro-antd/message';
-import { copyTextToClipboard } from '@share/utils';
+import { ClipboardService } from '@share/services/clipboard.service';
 
 interface JwtResult {
   header: Record<string, unknown>;
@@ -15,7 +15,6 @@ interface ClaimRow {
 
 @Component({
   selector: 'app-jwt-inspector',
-  standalone: true,
   template: `
     <main class="tool-page">
       <header class="page-header">
@@ -86,7 +85,7 @@ interface ClaimRow {
                   <h3>Header</h3>
                   <small>JOSE 标头</small>
                 </div>
-                <button class="copy-button" type="button" (click)="copy(headerJson(), 'Header')">复制</button>
+                <button class="copy-button" type="button" (click)="clipboard.copy(headerJson(), 'Header')">复制</button>
               </div>
               <pre class="code-block">{{ headerJson() }}</pre>
             </article>
@@ -96,7 +95,7 @@ interface ClaimRow {
                   <h3>Payload</h3>
                   <small>{{ claimRows().length }} 个声明</small>
                 </div>
-                <button class="copy-button" type="button" (click)="copy(payloadJson(), 'Payload')">复制</button>
+                <button class="copy-button" type="button" (click)="clipboard.copy(payloadJson(), 'Payload')">复制</button>
               </div>
               <pre class="code-block">{{ payloadJson() }}</pre>
             </article>
@@ -113,7 +112,7 @@ interface ClaimRow {
                   <div>
                     <dt>{{ claim.key }}</dt>
                     <dd>{{ claim.value }}</dd>
-                    <button class="copy-button" type="button" (click)="copy(claim.value, claim.key)">复制</button>
+                    <button class="copy-button" type="button" (click)="clipboard.copy(claim.value, claim.key)">复制</button>
                   </div>
                 }
               </dl>
@@ -124,7 +123,7 @@ interface ClaimRow {
                   <h3>Signature</h3>
                   <small>未验证</small>
                 </div>
-                <button class="copy-button" type="button" (click)="copy(token.signature, 'Signature')">复制</button>
+                <button class="copy-button" type="button" (click)="clipboard.copy(token.signature, 'Signature')">复制</button>
               </div>
               <pre class="code-block signature-block">{{ token.signature || '该 Token 没有签名片段' }}</pre>
             </article>
@@ -140,6 +139,7 @@ export class JwtInspectorComponent {
   readonly input = signal('');
   readonly result = signal<JwtResult | null>(null);
   readonly error = signal('');
+  readonly clipboard = inject(ClipboardService);
 
   readonly headerJson = computed(() => JSON.stringify(this.result()?.header ?? {}, null, 2));
   readonly payloadJson = computed(() => JSON.stringify(this.result()?.payload ?? {}, null, 2));
@@ -209,15 +209,6 @@ export class JwtInspectorComponent {
     this.input.set('');
     this.result.set(null);
     this.error.set('');
-  }
-
-  async copy(value: string, label: string): Promise<void> {
-    try {
-      await copyTextToClipboard(value);
-      this.message.success(`${label} 已复制`);
-    } catch {
-      this.message.error('复制失败，请检查浏览器权限');
-    }
   }
 
   readClaim(record: Record<string, unknown>, key: string): string {

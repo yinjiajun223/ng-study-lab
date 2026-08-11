@@ -1,11 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { NzMessageService } from 'ng-zorro-antd/message';
-import { copyTextToClipboard } from '@share/utils';
+import { ClipboardService } from '@share/services/clipboard.service';
 import { CODEC_OPTIONS, CodecOperation, transformText } from './codec-workbench.util';
 
 @Component({
   selector: 'app-codec-workbench',
-  standalone: true,
   template: `
     <main class="tool-page">
       <header class="page-header">
@@ -47,7 +46,7 @@ import { CODEC_OPTIONS, CodecOperation, transformText } from './codec-workbench.
         <div class="actions">
           <button class="button button-primary" type="button" (click)="transform()">执行转换</button>
           <button class="button" type="button" [disabled]="!output()" (click)="swap()">结果作为输入</button>
-          <button class="button" type="button" [disabled]="!output()" (click)="copyOutput()">复制结果</button>
+          <button class="button" type="button" [disabled]="!output()" (click)="clipboard.copy(output(), '转换结果')">复制结果</button>
           <button class="button button-quiet" type="button" (click)="clear()">清空</button>
           <span>{{ input().length }} 输入字符 · {{ output().length }} 输出字符</span>
         </div>
@@ -87,6 +86,7 @@ export class CodecWorkbenchComponent {
   readonly input = signal('');
   readonly output = signal('');
   readonly error = signal('');
+  readonly clipboard = inject(ClipboardService);
   readonly currentOption = computed(() => this.options.find((option) => option.value === this.operation()) ?? this.options[0]);
 
   constructor(private readonly message: NzMessageService) {}
@@ -133,17 +133,6 @@ export class CodecWorkbenchComponent {
     this.input.set('');
     this.output.set('');
     this.error.set('');
-  }
-
-  async copyOutput(): Promise<void> {
-    if (!this.output()) return;
-
-    try {
-      await copyTextToClipboard(this.output());
-      this.message.success('转换结果已复制');
-    } catch {
-      this.message.error('复制失败，请检查浏览器权限');
-    }
   }
 
   private readError(error: unknown): string {

@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { copyTextToClipboard } from '@share/utils';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ClipboardService } from '@share/services/clipboard.service';
 import { FullscreenExitOutline, FullscreenOutline } from '@ant-design/icons-angular/icons';
 import { NzIconModule, provideNzIconsPatch } from 'ng-zorro-antd/icon';
 import { NzMessageService } from 'ng-zorro-antd/message';
@@ -19,7 +19,6 @@ data:{"type":"AGENT_RESULT","message":{"id":"3f5942af-a389-4acf-8c72-b6d67d53346
 
 @Component({
   selector: 'app-stream-response',
-  standalone: true,
   imports: [NzIconModule],
   providers: [provideNzIconsPatch([FullscreenOutline, FullscreenExitOutline])],
   template: `
@@ -127,7 +126,7 @@ data:{"type":"AGENT_RESULT","message":{"id":"3f5942af-a389-4acf-8c72-b6d67d53346
                       <h3>最终回答</h3>
                       <small>{{ finalText().length }} 字符</small>
                     </div>
-                    <button type="button" (click)="copy(finalText(), '最终回答')">复制内容</button>
+                    <button type="button" (click)="clipboard.copy(finalText(), '最终回答', { emptyHint: '没有可复制的最终回答' })">复制内容</button>
                   </div>
                   <pre>{{ finalText() || '未识别到最终回答' }}</pre>
                 </article>
@@ -138,7 +137,7 @@ data:{"type":"AGENT_RESULT","message":{"id":"3f5942af-a389-4acf-8c72-b6d67d53346
                       <h3>流式片段合并</h3>
                       <small>{{ reasoningEvents().length }} 个片段</small>
                     </div>
-                    <button type="button" (click)="copy(reasoningText(), '合并文本')">复制内容</button>
+                    <button type="button" (click)="clipboard.copy(reasoningText(), '合并文本', { emptyHint: '没有可复制的合并文本' })">复制内容</button>
                   </div>
                   <pre>{{ reasoningText() || '未识别到带文本的流式片段' }}</pre>
                 </article>
@@ -222,7 +221,7 @@ data:{"type":"AGENT_RESULT","message":{"id":"3f5942af-a389-4acf-8c72-b6d67d53346
                     <small>{{ events().length }} 个对象</small>
                   </div>
                   <div class="json-actions">
-                    <button type="button" (click)="copy(formattedJson(), '格式化 JSON')">复制 JSON</button>
+                    <button type="button" (click)="clipboard.copy(formattedJson(), '格式化 JSON', { emptyHint: '没有可复制的格式化 JSON' })">复制 JSON</button>
                     <button
                       class="fullscreen-button"
                       type="button"
@@ -278,6 +277,7 @@ export class StreamResponseComponent {
   readonly searchTerm = signal('');
   readonly currentPage = signal(1);
   readonly isJsonFullscreen = signal(false);
+  readonly clipboard = inject(ClipboardService);
 
   readonly inputStats = computed(() => {
     const input = this.rawInput();
@@ -397,20 +397,6 @@ export class StreamResponseComponent {
 
   nextPage(): void {
     this.currentPage.update((page) => Math.min(this.totalPages(), page + 1));
-  }
-
-  async copy(content: string, label: string): Promise<void> {
-    if (!content) {
-      this.message.warning(`没有可复制的${label}`);
-      return;
-    }
-
-    try {
-      await copyTextToClipboard(content);
-      this.message.success(`${label}已复制`);
-    } catch {
-      this.message.error('复制失败，请检查浏览器权限');
-    }
   }
 
   async toggleJsonFullscreen(panel: HTMLElement): Promise<void> {

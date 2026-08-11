@@ -103,7 +103,6 @@ const TOOL_CATEGORIES: ToolCategoryOption[] = [
 
 @Component({
   selector: 'app-tools-index',
-  standalone: true,
   imports: [RouterModule, NzIconModule, ToolsFilterComponent],
   providers: [
     provideNzIconsPatch([

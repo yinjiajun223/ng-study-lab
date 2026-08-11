@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, computed, signal } from '@angular/core';
-import { copyTextToClipboard } from '@share/utils';
+import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, signal } from '@angular/core';
+import { ClipboardService } from '@share/services/clipboard.service';
 import { marked } from 'marked';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { normalizeMarkdownInput } from './markdown-preview.util';
@@ -32,7 +32,6 @@ const SAMPLE_MARKDOWN = `这次检索到了非常有价值的内容，下面整�
 
 @Component({
   selector: 'app-markdown-preview',
-  standalone: true,
   template: `
     <main class="tool-page">
       <header class="page-header">
@@ -119,7 +118,7 @@ const SAMPLE_MARKDOWN = `这次检索到了非常有价值的内容，下面整�
 
         <div class="actions">
           <button class="button button-primary" type="button" (click)="loadSample()">载入转义示例</button>
-          <button class="button" type="button" [disabled]="!markdown()" (click)="copyMarkdown()">复制 Markdown</button>
+          <button class="button" type="button" [disabled]="!markdown()" (click)="clipboard.copy(markdown(), 'Markdown')">复制 Markdown</button>
           <button class="button button-quiet" type="button" [disabled]="!rawInput()" (click)="clear()">清空</button>
           <span>预览由 Angular 安全过滤，HTML 中的危险内容不会直接执行。</span>
         </div>
@@ -137,6 +136,7 @@ export class MarkdownPreviewComponent implements OnDestroy {
   readonly previewHtml = signal('');
   readonly renderStatus = signal('等待输入');
   readonly lineCount = computed(() => (this.markdown() ? this.markdown().split(/\r?\n/).length : 0));
+  readonly clipboard = inject(ClipboardService);
 
   private renderTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -173,15 +173,6 @@ export class MarkdownPreviewComponent implements OnDestroy {
   setSourceView(view: SourceView): void {
     if (view === 'formatted' && !this.markdown()) return;
     this.sourceView.set(view);
-  }
-
-  async copyMarkdown(): Promise<void> {
-    try {
-      await copyTextToClipboard(this.markdown());
-      this.message.success('Markdown 已复制');
-    } catch {
-      this.message.error('复制失败，请检查浏览器权限');
-    }
   }
 
   private scheduleRender(value: string): void {

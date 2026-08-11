@@ -12,7 +12,6 @@ export interface ToolCategoryOption {
 
 @Component({
   selector: 'app-tools-filter',
-  standalone: true,
   imports: [NzIconModule],
   providers: [provideNzIconsPatch([SearchOutline])],
   template: `

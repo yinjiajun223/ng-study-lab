@@ -4,7 +4,6 @@ import { SplashService } from './splash.service';
 
 @Component({
   selector: 'app-splash-screen',
-  standalone: true,
   imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
