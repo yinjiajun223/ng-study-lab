@@ -36,4 +36,9 @@ export const TOOLS_ROUTES: Routes = [
     data: { breadcrumb: 'Markdown 实时预览' },
     loadComponent: () => import('./markdown-preview/markdown-preview.component').then((m) => m.MarkdownPreviewComponent),
   },
+  {
+    path: 'html-preview',
+    data: { breadcrumb: 'HTML 页面预览' },
+    loadComponent: () => import('./html-preview/html-preview.component').then((m) => m.HtmlPreviewComponent),
+  },
 ];

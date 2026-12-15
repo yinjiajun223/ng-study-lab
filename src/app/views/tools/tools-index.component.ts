@@ -92,6 +92,17 @@ const TOOLS: ToolItem[] = [
     description: '还原转义长字符串，实时查看 Markdown 最终排版。',
     keywords: ['MD', '格式化', '源码', 'AI 输出', '富文本'],
   },
+  {
+    index: '07',
+    route: '/tools/html-preview',
+    icon: 'code',
+    category: 'data',
+    eyebrow: 'Data & Encoding',
+    title: 'HTML Preview',
+    name: 'HTML 页面预览',
+    description: '粘贴代码或读取本地 HTML 文件，直接预览页面。',
+    keywords: ['网页', '渲染', '源码', '文件', 'HTML'],
+  },
 ];
 
 const TOOL_CATEGORIES: ToolCategoryOption[] = [

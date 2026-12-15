@@ -7,7 +7,7 @@
   },
   "scripts": {
     "ng": "ng",
-    "start": "ng serve --port 3000 --host 0.0.0.0",
+    "start": "node server/dev-server.cjs",
     "build": "ng build --configuration development",
     "build:vercel": "ng build --configuration production",
     "watch": "ng build --watch --configuration development",

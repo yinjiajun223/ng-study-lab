@@ -1,0 +1,137 @@
+:host {
+  .url-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 18px;
+
+    label {
+      font-size: 12px;
+      font-weight: 700;
+    }
+    > div {
+      display: flex;
+      gap: 9px;
+    }
+    input {
+      min-width: 0;
+    }
+    button {
+      flex: none;
+    }
+    small {
+      color: var(--text-secondary);
+      font-size: 11px;
+    }
+  }
+
+  .notice {
+    padding: 12px 14px;
+    border: 1px solid var(--accent-border);
+    border-radius: 8px;
+    color: var(--text-primary);
+    background: var(--accent-surface);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .pane {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--surface-border);
+    border-radius: 10px;
+    background: var(--surface-bg);
+  }
+
+  .pane-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 50px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--surface-border);
+
+    h3 {
+      margin: 0;
+      font-size: 13px;
+    }
+    span {
+      color: var(--text-secondary);
+      font-size: 11px;
+    }
+  }
+
+  .source-input {
+    display: block;
+    min-height: 470px;
+    border: 0;
+    border-radius: 0;
+    color: var(--code-panel-text);
+    background: var(--code-panel-bg);
+    resize: vertical;
+  }
+
+  .preview-area {
+    min-height: 470px;
+  }
+
+  iframe {
+    display: block;
+    width: 100%;
+    height: 470px;
+    border: 0;
+    background: white;
+  }
+
+  iframe[hidden] {
+    display: none;
+  }
+
+  .preview-empty {
+    display: flex;
+    min-height: 470px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--text-secondary);
+    font-size: 12px;
+
+    strong {
+      color: var(--text-primary);
+      font-size: 14px;
+    }
+  }
+
+  .file-input {
+    display: none;
+  }
+
+  .button:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 3px;
+  }
+
+  .security-note {
+    margin: 14px 0 0;
+    color: var(--text-secondary);
+    font-size: 11px;
+    line-height: 1.7;
+  }
+
+  @media (max-width: 900px) {
+    .workspace {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .source-input {
+      min-height: 300px;
+    }
+  }
+}
