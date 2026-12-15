@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, computed, signal } from '@angular/core';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { addBaseUrl, extractEmbeddedHtml } from './html-preview.util';
 
@@ -36,7 +36,7 @@ const SAMPLE_HTML = `<!DOCTYPE html>
         <div class="format-note"><span></span>隔离预览 · 支持网页地址</div>
       </header>
 
-      <section class="work-panel">
+      <section class="work-panel" [class.has-fullscreen-fallback]="fullscreenFallback()">
         <div class="panel-heading">
           <div>
             <span class="step-number">01</span>
@@ -65,25 +65,43 @@ const SAMPLE_HTML = `<!DOCTYPE html>
           <p class="notice" role="status">{{ notice() }}</p>
         }
 
-        <div class="workspace">
-          <article class="pane">
+        <div class="workspace" [class.preview-expanded]="previewExpanded()">
+          <article class="pane source-pane">
             <div class="pane-heading">
               <h3>HTML 代码</h3>
-              <span>支持 .html / .htm</span>
+              <span>Ctrl / ⌘ + Enter 渲染</span>
             </div>
             <textarea
               aria-label="HTML 代码"
               class="source-input"
               [value]="source()"
               (input)="updateSource($event)"
+              (keydown.control.enter)="renderFromShortcut($event, preview)"
+              (keydown.meta.enter)="renderFromShortcut($event, preview)"
               spellcheck="false"
               placeholder="在这里粘贴完整 HTML 代码…"
             ></textarea>
           </article>
-          <article class="pane preview-pane">
+          <article
+            #previewPanel
+            class="pane preview-pane"
+            [class.fullscreen-fallback]="fullscreenFallback()"
+            (fullscreenchange)="syncFullscreen(previewPanel)"
+          >
             <div class="pane-heading">
               <h3>页面预览</h3>
-              <span>{{ hasPreview() ? '已渲染' : '等待渲染' }}</span>
+              <div class="preview-controls">
+                <span class="preview-status" aria-live="polite">{{ previewStatus() }}</span>
+                <button type="button" [disabled]="!hasPreview()" (click)="render(preview)">刷新预览</button>
+                @if (!isFullscreen()) {
+                  <button type="button" [disabled]="!hasPreview()" [attr.aria-pressed]="previewExpanded()" (click)="togglePreviewExpanded()">
+                    {{ previewExpanded() ? '返回编辑' : '展开预览' }}
+                  </button>
+                }
+                <button type="button" [disabled]="!hasPreview()" [attr.aria-pressed]="isFullscreen()" (click)="toggleFullscreen(previewPanel)">
+                  {{ isFullscreen() ? '退出全屏' : '全屏' }}
+                </button>
+              </div>
             </div>
             <div class="preview-area">
               <iframe #preview title="HTML 页面预览" sandbox="allow-scripts" [hidden]="!hasPreview()"></iframe>
@@ -114,8 +132,16 @@ export class HtmlPreviewComponent {
   readonly source = signal('');
   readonly pageUrl = signal('');
   readonly hasPreview = signal(false);
+  readonly renderedSource = signal('');
+  readonly previewExpanded = signal(false);
+  readonly isFullscreen = signal(false);
+  readonly fullscreenFallback = signal(false);
   readonly loading = signal(false);
   readonly notice = signal('');
+  readonly previewStatus = computed(() => {
+    if (!this.hasPreview()) return '等待渲染';
+    return this.source() === this.renderedSource() ? '已渲染' : '代码已修改';
+  });
   private fileReadSequence = 0;
   private sourceBaseUrl = '';
 
@@ -181,7 +207,52 @@ export class HtmlPreviewComponent {
     // The iframe has a fixed sandbox without same-origin access. Assigning srcdoc
     // preserves complete documents and scripts within that isolated browsing context.
     preview.srcdoc = addBaseUrl(this.source(), this.sourceBaseUrl);
+    this.renderedSource.set(this.source());
     this.hasPreview.set(true);
+  }
+
+  renderFromShortcut(event: Event, preview: HTMLIFrameElement): void {
+    event.preventDefault();
+    this.render(preview);
+  }
+
+  togglePreviewExpanded(): void {
+    this.previewExpanded.update((expanded) => !expanded);
+  }
+
+  async toggleFullscreen(panel: HTMLElement): Promise<void> {
+    if (this.fullscreenFallback()) {
+      this.closeFallbackFullscreen();
+      return;
+    }
+    try {
+      if (document.fullscreenElement === panel) {
+        await document.exitFullscreen();
+      } else if (!document.fullscreenEnabled || !panel.requestFullscreen) {
+        this.fullscreenFallback.set(true);
+        this.isFullscreen.set(true);
+      } else {
+        await panel.requestFullscreen();
+      }
+    } catch {
+      if (document.fullscreenElement === panel) {
+        this.message.error('无法退出全屏，请按 Esc 键退出');
+      } else {
+        this.fullscreenFallback.set(true);
+        this.isFullscreen.set(true);
+      }
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  closeFallbackFullscreen(): void {
+    if (!this.fullscreenFallback()) return;
+    this.fullscreenFallback.set(false);
+    this.isFullscreen.set(false);
+  }
+
+  syncFullscreen(panel: HTMLElement): void {
+    this.isFullscreen.set(document.fullscreenElement === panel || this.fullscreenFallback());
   }
 
   async readFile(event: Event): Promise<void> {
@@ -222,6 +293,8 @@ export class HtmlPreviewComponent {
     this.notice.set('');
     preview.srcdoc = '';
     this.hasPreview.set(false);
+    this.renderedSource.set('');
+    this.previewExpanded.set(false);
     this.message.success('已清空代码和预览');
   }
 }
