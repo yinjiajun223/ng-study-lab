@@ -23,9 +23,14 @@ const GITHUB_URL = 'https://github.com/yinjiajun223/ng-study-lab';
             <a routerLink="/tools" routerLinkActive="active">工具</a>
           </nav>
           <div class="header-actions">
-            <button type="button" class="action-btn" (click)="theme.toggleTheme()" aria-label="切换主题" title="切换主题">
-              <nz-icon [nzType]="theme.currentTheme() === 'default' ? 'sun' : 'moon'" nzTheme="outline" />
-            </button>
+            <label class="theme-select">
+              <span class="theme-label">主题</span>
+              <select aria-label="主题" [value]="theme.preference()" (change)="theme.setPreference($any($event.target).value)">
+                <option value="system">跟随系统</option>
+                <option value="default">浅色</option>
+                <option value="dark">深色</option>
+              </select>
+            </label>
             <button type="button" class="action-btn" (click)="goToGithub()" aria-label="访问 GitHub" title="访问 GitHub">
               <nz-icon nzType="github" nzTheme="outline" />
             </button>

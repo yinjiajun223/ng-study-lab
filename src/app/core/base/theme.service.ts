@@ -7,65 +7,102 @@ export enum ThemeType {
   default = 'default',
 }
 
+type ThemePreference = ThemeType | 'system';
+
 @Injectable({
   providedIn: 'root',
 })
 export class ThemeService {
-  readonly currentTheme = signal<ThemeType>(this.getInitialTheme());
+  private readonly colorScheme = window.matchMedia('(prefers-color-scheme: dark)');
+  private readonly pendingStyles = new Map<ThemeType, Promise<HTMLLinkElement>>();
+  private loadVersion = 0;
+
+  readonly preference = signal<ThemePreference>(this.getInitialPreference());
+  readonly currentTheme = signal<ThemeType>(this.resolveTheme());
+
+  constructor() {
+    this.colorScheme.addEventListener('change', () => {
+      if (this.preference() === 'system') {
+        void this.loadTheme(false);
+      }
+    });
+  }
 
   async loadTheme(firstLoad = true): Promise<void> {
-    const theme = this.currentTheme();
+    const theme = this.resolveTheme();
+    const version = ++this.loadVersion;
 
     if (firstLoad) {
       document.documentElement.classList.add(theme);
     }
 
-    await this.loadCss(`${theme}.css`, theme);
-
-    if (!firstLoad) {
-      document.documentElement.classList.add(theme);
+    const style = await this.loadCss(theme);
+    if (version !== this.loadVersion) {
+      if (style.media === 'not all' && this.resolveTheme() !== theme) {
+        style.remove();
+      }
+      return;
     }
-    this.removeUnusedTheme(this.reverseTheme(theme));
-  }
 
-  toggleTheme(): Promise<void> {
-    const theme = this.reverseTheme(this.currentTheme());
+    style.media = 'all';
+    document.documentElement.classList.add(theme);
     this.currentTheme.set(theme);
-    localStorage.setItem(THEME_STORAGE_KEY, theme);
-    return this.loadTheme(false);
+    const unusedTheme = theme === ThemeType.dark ? ThemeType.default : ThemeType.dark;
+    document.documentElement.classList.remove(unusedTheme);
+    if (!this.pendingStyles.has(unusedTheme)) {
+      document.getElementById(unusedTheme)?.remove();
+    }
   }
 
-  private reverseTheme(theme: ThemeType): ThemeType {
-    return theme === ThemeType.dark ? ThemeType.default : ThemeType.dark;
-  }
-
-  private removeUnusedTheme(theme: ThemeType): void {
-    document.documentElement.classList.remove(theme);
-    document.getElementById(theme)?.remove();
-  }
-
-  private loadCss(href: string, id: string): Promise<void> {
-    if (document.getElementById(id)) {
-      return Promise.resolve();
+  setPreference(value: string): void {
+    if (value !== 'system' && value !== ThemeType.dark && value !== ThemeType.default) {
+      return;
     }
 
-    return new Promise((resolve, reject) => {
-      const style = document.createElement('link');
-      style.rel = 'stylesheet';
-      style.href = href;
-      style.id = id;
-      style.onload = () => resolve();
-      style.onerror = () => reject(new Error(`主题样式加载失败：${href}`));
-      document.head.append(style);
-    });
+    this.preference.set(value);
+    if (value === 'system') {
+      localStorage.removeItem(THEME_STORAGE_KEY);
+    } else {
+      localStorage.setItem(THEME_STORAGE_KEY, value);
+    }
+    void this.loadTheme(false);
   }
 
-  private getInitialTheme(): ThemeType {
+  private resolveTheme(): ThemeType {
+    const preference = this.preference();
+    return preference === 'system' ? (this.colorScheme.matches ? ThemeType.dark : ThemeType.default) : preference;
+  }
+
+  private getInitialPreference(): ThemePreference {
     const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
-    if (savedTheme === ThemeType.dark || savedTheme === ThemeType.default) {
-      return savedTheme;
+    return savedTheme === ThemeType.dark || savedTheme === ThemeType.default ? savedTheme : 'system';
+  }
+
+  private loadCss(theme: ThemeType): Promise<HTMLLinkElement> {
+    const existingStyle = document.getElementById(theme) as HTMLLinkElement | null;
+    const pending = this.pendingStyles.get(theme);
+    if (pending) {
+      return pending;
+    }
+    if (existingStyle) {
+      return Promise.resolve(existingStyle);
     }
 
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? ThemeType.dark : ThemeType.default;
+    const style = document.createElement('link');
+    style.rel = 'stylesheet';
+    style.href = theme + '.css';
+    style.id = theme;
+    style.media = 'not all';
+    const loading = new Promise<HTMLLinkElement>((resolve, reject) => {
+      style.onload = () => resolve(style);
+      style.onerror = () => {
+        style.remove();
+        reject(new Error('主题样式加载失败：' + theme + '.css'));
+      };
+    });
+    this.pendingStyles.set(theme, loading);
+    void loading.finally(() => this.pendingStyles.delete(theme)).catch(() => undefined);
+    document.head.append(style);
+    return loading;
   }
 }

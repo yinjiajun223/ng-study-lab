@@ -26,6 +26,7 @@
     }
 
     .action-btn,
+    .theme-select select,
     .back-btn {
       color: @action-btn-color;
       background: @header-highlight;
@@ -147,8 +148,32 @@
 
   .header-actions {
     display: flex;
+    align-items: center;
     justify-self: end;
     gap: 8px;
+  }
+
+  .theme-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .theme-select select {
+    height: 36px;
+    padding: 0 8px;
+    border: 1px solid;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--accent-color);
+      outline-offset: 2px;
+    }
   }
 
   .action-btn {
